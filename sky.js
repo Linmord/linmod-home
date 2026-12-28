@@ -53,10 +53,19 @@
       el.setAttribute('data-idx', String(i));
       el.style.fontSize = (i % 3 === 0 ? 28 : (i % 3 === 1 ? 23 : 20)) + 'px';
       el.textContent = WORDS[i].w[lang] || WORDS[i].w.zh;
-      // 在画面四周和中部散开，避开左下角文案密集区一点点
-      var x = rand(W * 0.18, W * 0.88);
-      var y = rand(H * 0.14, H * 0.78);
-      if (x < W * 0.42 && y > H * 0.45) x += W * 0.28; // 避开左下诗句区
+      // 均匀网格分布加微抖动，避免字星互相重叠
+      var cols = W < 768 ? 3 : 4;
+      var rows = Math.ceil(WORDS.length / cols);
+      var col = i % cols, row = Math.floor(i / cols);
+      var leftPad = W < 768 ? 0.04 : 0.22;
+      var spanW = W < 768 ? 0.92 : 0.72;
+      var spanH = H * 0.64;
+      var topPad = H * 0.11;
+      var cellW = (W * spanW) / cols;
+      var cellH = spanH / rows;
+      var x = W * leftPad + col * cellW + rand(0.12, 0.72) * cellW;
+      var y = topPad + row * cellH + rand(0.12, 0.78) * cellH;
+      if (x < W * 0.42 && y > H * 0.50) x += W * 0.24; // 避开左下诗句卡片
       var obj = {
         el: el,
         baseX: x, baseY: y,
