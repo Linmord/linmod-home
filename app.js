@@ -43,7 +43,7 @@
     try {
       fn();
     } catch (err) {
-      try { console.warn("[aiyue.fm] init module failed: " + name, err); } catch (e) {}
+      try { console.warn("[AiTsuki] init module failed: " + name, err); } catch (e) {}
     }
   }
 
@@ -101,12 +101,13 @@
   const I18N = {
     zh: {
       langLabel: "中文",
-      docTitle: "aiyue.fm · 爱月",
-      brandAria: "aiyue.fm 首页",
+      docTitle: "AiTsuki · 爱月",
+      brandAria: "AiTsuki 首页",
       nav: { writing: "Writing", sky: "Sky", about: "About" },
       quoteTitle: "点击换一句",
       kindEssay: "手札",
       kindProject: "项目",
+      writingTitle: "手札与作品",
       topics: { all: "全部", lead: "关于", system: "系统与运维", code: "代码与工具", moon: "月光与日常", net: "网络与域名" },
       aboutTitle: "关于爱月",
       aboutBio: [
@@ -124,12 +125,13 @@
     },
     en: {
       langLabel: "English",
-      docTitle: "aiyue.fm · Aiyue",
-      brandAria: "aiyue.fm home",
+      docTitle: "AiTsuki · Aiyue",
+      brandAria: "AiTsuki home",
       nav: { writing: "Writing", sky: "Sky", about: "About" },
       quoteTitle: "Click for another line",
-      kindEssay: "essay",
-      kindProject: "project",
+      kindEssay: "Essay",
+      kindProject: "Project",
+      writingTitle: "Notes & Works",
       topics: { all: "All", lead: "On", system: "Systems & Ops", code: "Code & Tools", moon: "Moonlight & Days", net: "Networks & Domains" },
       aboutTitle: "About Aiyue",
       aboutBio: [
@@ -147,12 +149,13 @@
     },
     ja: {
       langLabel: "日本語",
-      docTitle: "aiyue.fm · 愛月",
-      brandAria: "aiyue.fm ホーム",
+      docTitle: "AiTsuki · 愛月",
+      brandAria: "AiTsuki ホーム",
       nav: { writing: "書くこと", sky: "空", about: "私について" },
       quoteTitle: "クリックで次の一句へ",
-      kindEssay: "随筆",
-      kindProject: "プロジェクト",
+      kindEssay: "手札",
+      kindProject: "作品",
+      writingTitle: "手札と作品",
       topics: { all: "すべて", lead: "について", system: "システムと運用", code: "コードと道具", moon: "月明かりと日常", net: "ネットとドメイン" },
       aboutTitle: "愛月について",
       aboutBio: [
@@ -443,7 +446,10 @@
     M: ["10001", "11011", "10101", "10101", "10001", "10001", "10001"],
     F: ["11111", "10000", "10000", "11110", "10000", "10000", "10000"],
     N: ["10001", "11001", "10101", "10011", "10001", "10001", "10001"],
-    O: ["01110", "10001", "10001", "10001", "10001", "10001", "01110"]
+    O: ["01110", "10001", "10001", "10001", "10001", "10001", "01110"],
+    T: ["11111", "00100", "00100", "00100", "00100", "00100", "00100"],
+    S: ["01111", "10000", "10000", "01110", "00001", "00001", "11110"],
+    K: ["10001", "10010", "10100", "11000", "10100", "10010", "10001"]
   };
 
   const LOGO = (function () {
@@ -458,7 +464,7 @@
       "XXXX.XXXX",
       ".XXXXXXX."
     ];
-    const text = "AIYUE.FM";
+    const text = "AITSUKI";
     const catW = 9;
     const gap = 2;
     const rowOffset = 1;
@@ -543,7 +549,8 @@
   function drawBrandLogo() {
     const canvas = $("#brand-logo");
     if (!canvas) return;
-    drawPixelLogo(canvas, { color: state.theme === "night" ? "#dce5e8" : "#2a3336", reveal: 1 });
+    const light = state.theme === "night" || document.body.classList.contains("in-sky-view");
+    drawPixelLogo(canvas, { color: light ? "#dce5e8" : "#2a3336", reveal: 1 });
   }
 
   /* ============================================================
@@ -704,24 +711,18 @@
     const topicBar = $("#topic-bar");
     const streamScroll = $("#stream-scroll");
     const stream = $("#writing-stream");
-    const rail = $("#writing-rail");
     const reader = $("#essay-reader");
     const readerClose = $("#reader-close");
-    const yearEl = $("#writing-year");
-    const countEl = $("#writing-count");
+    const pageTitle = $("#writing-page-title");
     if (!stream) return;
     writingEls = {
       topicBar: topicBar,
       streamScroll: streamScroll,
       stream: stream,
-      rail: rail,
       reader: reader,
       readerClose: readerClose,
-      yearEl: yearEl,
-      countEl: countEl
+      pageTitle: pageTitle
     };
-    if (yearEl && WRITING.length) yearEl.textContent = (WRITING[0].date || "2026").slice(0, 4);
-    if (countEl) countEl.textContent = String(WRITING.length);
     if (reader) {
       reader.hidden = true;
       reader.setAttribute("aria-hidden", "true");
@@ -735,11 +736,16 @@
     }
     stream.addEventListener("click", onFlowActivate);
     stream.addEventListener("keydown", onFlowKeydown);
-    stream.addEventListener("pointerover", onFlowPointerOver);
-    stream.addEventListener("pointerout", onFlowPointerOut);
-    stream.addEventListener("pointerleave", clearFlowFocus);
-    stream.addEventListener("mouseleave", clearFlowFocus);
+    stream.addEventListener("pointerover", onStreamPointerOver);
+    stream.addEventListener("pointerleave", clearStreamHover);
     if (readerClose) readerClose.addEventListener("click", closeReader);
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape" && e.key !== "Esc") return;
+      if (readerOpenId) {
+        e.preventDefault();
+        closeReader();
+      }
+    });
     renderTopicBar();
     renderWriting({ preserveScroll: false });
     applyTopicFilter();
@@ -747,9 +753,9 @@
 
   function onFlowActivate(e) {
     if (!writingEls) return;
-    const itemEl = (e.target && e.target.closest) ? e.target.closest(".flow-item") : null;
-    if (!itemEl || !writingEls.stream.contains(itemEl)) return;
-    const item = getWritingById(itemEl.dataset.id);
+    const entryEl = (e.target && e.target.closest) ? e.target.closest(".w-entry") : null;
+    if (!entryEl || !writingEls.stream.contains(entryEl)) return;
+    const item = getWritingById(entryEl.dataset.id);
     if (!item) return;
     e.preventDefault();
     activateWritingItem(item);
@@ -758,11 +764,10 @@
   function onFlowKeydown(e) {
     if (!writingEls) return;
     if (e.key !== "Enter" && e.key !== " " && e.key !== "Spacebar") return;
-    const meta = (e.target && e.target.closest) ? e.target.closest(".flow-meta") : null;
-    if (!meta) return;
-    const itemEl = meta.closest(".flow-item");
-    if (!itemEl) return;
-    const item = getWritingById(itemEl.dataset.id);
+    const entryEl = (e.target && e.target.closest) ? e.target.closest(".w-entry") : null;
+    if (!entryEl || !writingEls.stream.contains(entryEl)) return;
+    if (e.target !== entryEl) return;
+    const item = getWritingById(entryEl.dataset.id);
     if (!item) return;
     e.preventDefault();
     activateWritingItem(item);
@@ -771,130 +776,90 @@
   function activateWritingItem(item) {
     if (!item) return;
     if (item.kind === "project") {
-      openExternal(item.url);
+      if (item.url) window.open(item.url, "_blank", "noopener");
     } else {
       openReader(item);
     }
   }
 
-  function onFlowPointerOver(e) {
+  function onStreamPointerOver(e) {
     if (!writingEls) return;
-    const itemEl = (e.target && e.target.closest) ? e.target.closest(".flow-item") : null;
-    if (!itemEl || !writingEls.stream.contains(itemEl)) return;
-    if (e.relatedTarget && itemEl.contains(e.relatedTarget)) return;
-    setFlowFocus(itemEl);
+    const entryEl = (e.target && e.target.closest) ? e.target.closest(".w-entry") : null;
+    if (!entryEl || !writingEls.stream.contains(entryEl)) return;
+    if (entryEl.style.display === "none") return;
+    setStreamHover(entryEl);
   }
 
-  function onFlowPointerOut(e) {
-    if (!writingEls) return;
-    const itemEl = (e.target && e.target.closest) ? e.target.closest(".flow-item") : null;
-    if (!itemEl) return;
-    if (e.relatedTarget && itemEl.contains(e.relatedTarget)) return;
-    clearFlowFocus();
-  }
-
-  function setFlowFocus(itemEl) {
+  function setStreamHover(entryEl) {
     if (!writingEls) return;
     const stream = writingEls.stream;
-    const focused = $$(".flow-item.is-focus", stream);
-    for (let i = 0; i < focused.length; i++) focused[i].classList.remove("is-focus");
-    if (!itemEl || itemEl.classList.contains("is-dimmed") || !stream.contains(itemEl)) {
-      stream.classList.remove("has-focus");
+    const hovered = $$(".w-entry.is-hovered", stream);
+    for (let i = 0; i < hovered.length; i++) {
+      if (hovered[i] !== entryEl) hovered[i].classList.remove("is-hovered");
+    }
+    if (!entryEl || !stream.contains(entryEl)) {
+      stream.classList.remove("has-hover");
       return;
     }
-    stream.classList.add("has-focus");
-    itemEl.classList.add("is-focus");
+    stream.classList.add("has-hover");
+    entryEl.classList.add("is-hovered");
+  }
+
+  function clearStreamHover() {
+    if (!writingEls) return;
+    writingEls.stream.classList.remove("has-hover");
+    const hovered = $$(".w-entry.is-hovered", writingEls.stream);
+    for (let i = 0; i < hovered.length; i++) hovered[i].classList.remove("is-hovered");
   }
 
   function clearFlowFocus() {
-    if (!writingEls) return;
-    writingEls.stream.classList.remove("has-focus");
-    const focused = $$(".flow-item.is-focus", writingEls.stream);
-    for (let i = 0; i < focused.length; i++) focused[i].classList.remove("is-focus");
-  }
-
-  function formatFlowMeta(item) {
-    if (!item) return "";
-    if (item.kind === "project") {
-      const repo = (item.title && (item.title[state.lang] || item.title.zh)) || item.id;
-      const stars = item.stars ? " · ★ " + item.stars : "";
-      return item.sortDate + " · " + repo + stars;
-    }
-    return item.sortDate + " · " + dict().kindEssay;
+    clearStreamHover();
   }
 
   function renderWriting(opts) {
     if (!writingEls) return;
     const stream = writingEls.stream;
-    const rail = writingEls.rail;
     const streamScroll = writingEls.streamScroll;
     const oldScroll = streamScroll ? streamScroll.scrollTop : 0;
-    clearFlowFocus();
-    if (flowFlashTimer) { clearTimeout(flowFlashTimer); flowFlashTimer = null; }
+    clearStreamHover();
     stream.textContent = "";
-    if (rail) rail.textContent = "";
     flowItemsById = {};
-    if (writingEls.yearEl && WRITING.length) writingEls.yearEl.textContent = (WRITING[0].date || "2026").slice(0, 4);
-    if (writingEls.countEl) writingEls.countEl.textContent = String(WRITING.length);
-    const widths = [36, 30, 36, 24, 34, 28, 32];
-    WRITING.forEach(function (item, index) {
+    const d = dict();
+    if (writingEls.pageTitle) writingEls.pageTitle.textContent = d.writingTitle;
+    WRITING.forEach(function (item) {
       const quote = (item.quote && (item.quote[state.lang] || item.quote.zh)) || "";
       const itemTitle = (item.title && (item.title[state.lang] || item.title.zh)) || item.id;
-      const itemEl = document.createElement("span");
-      itemEl.className = "flow-item";
-      itemEl.dataset.id = item.id;
-      itemEl.dataset.kind = item.kind;
-      itemEl.style.display = "inline";
-      const main = document.createElement("a");
-      main.className = "flow-main";
-      main.textContent = quote;
-      if (item.kind === "project") {
-        main.href = item.url;
-        main.target = "_blank";
-        main.rel = "noopener noreferrer";
+      const isProject = item.kind === "project";
+      const entryEl = document.createElement("article");
+      entryEl.className = "w-entry";
+      entryEl.dataset.id = item.id;
+      entryEl.dataset.kind = item.kind;
+      entryEl.dataset.topics = (item.topics || []).join(" ");
+      entryEl.tabIndex = 0;
+      entryEl.setAttribute("role", isProject ? "link" : "button");
+      entryEl.setAttribute("aria-label", itemTitle + " — " + quote);
+
+      const dateEl = createEl("div", "w-entry-date", item.sortDate || "");
+      entryEl.appendChild(dateEl);
+
+      const mainEl = createEl("div", "w-entry-main");
+      mainEl.appendChild(createEl("h3", "w-entry-title", itemTitle));
+      mainEl.appendChild(createEl("p", "w-entry-quote", quote));
+      entryEl.appendChild(mainEl);
+
+      const sideEl = createEl("div", "w-entry-side");
+      let tagText;
+      if (isProject) {
+        const star = (item.stars && item.stars > 0) ? "★" + item.stars + " " : "";
+        tagText = star + d.kindProject + " ↗";
       } else {
-        main.href = "#writing";
+        tagText = d.kindEssay;
       }
-      main.setAttribute("aria-label", quote + " — " + itemTitle);
-      itemEl.appendChild(main);
-      const meta = document.createElement("span");
-      meta.className = "flow-meta";
-      meta.textContent = formatFlowMeta(item);
-      meta.setAttribute("role", "link");
-      meta.tabIndex = 0;
-      itemEl.appendChild(meta);
-      stream.appendChild(itemEl);
-      flowItemsById[item.id] = itemEl;
-      if (rail) {
-        const group = document.createElement("button");
-        group.type = "button";
-        group.className = "rail-group";
-        group.dataset.targetId = item.id;
-        group.title = itemTitle;
-        group.setAttribute("aria-label", itemTitle);
-        const barCount = 5 + (index % 2);
-        for (let b = 0; b < barCount; b++) {
-          const bar = document.createElement("i");
-          bar.style.width = widths[(index * 2 + b) % widths.length] + "px";
-          bar.style.display = "block";
-          group.appendChild(bar);
-        }
-        group.addEventListener("pointerenter", function () {
-          group.classList.add("is-active", "active");
-          const target = flowItemsById[item.id];
-          if (target) setFlowFocus(target);
-        });
-        group.addEventListener("pointerleave", function () {
-          group.classList.remove("is-active", "active");
-          clearFlowFocus();
-        });
-        group.addEventListener("click", function () {
-          const target = flowItemsById[item.id];
-          if (!target) return;
-          scrollToFlowItem(target);
-        });
-        rail.appendChild(group);
-      }
+      sideEl.appendChild(createEl("span", "w-entry-tag", tagText));
+      entryEl.appendChild(sideEl);
+
+      stream.appendChild(entryEl);
+      flowItemsById[item.id] = entryEl;
     });
     if (opts && opts.preserveScroll && streamScroll) {
       streamScroll.scrollTop = oldScroll;
@@ -926,13 +891,7 @@
       return btn;
     }
     bar.appendChild(makeButton("all"));
-    const slash = createEl("span", "topic-sep", " / ");
-    bar.appendChild(slash);
-    const lead = createEl("span", "topic-lead", d.topics.lead);
-    bar.appendChild(lead);
-    bar.appendChild(document.createTextNode(" "));
-    TOPICS.forEach(function (topic, idx) {
-      if (idx > 0) bar.appendChild(createEl("span", "topic-sep", " · "));
+    TOPICS.forEach(function (topic) {
       bar.appendChild(makeButton(topic));
     });
   }
@@ -954,53 +913,14 @@
 
   function applyTopicFilter() {
     if (!writingEls) return;
-    clearFlowFocus();
-    const items = $$(".flow-item", writingEls.stream);
+    clearStreamHover();
+    const items = $$(".w-entry", writingEls.stream);
     for (let i = 0; i < items.length; i++) {
       const el = items[i];
       const item = getWritingById(el.dataset.id);
-      const dim = state.topic !== "all" && (!item || item.topics.indexOf(state.topic) === -1);
-      el.classList.toggle("is-dimmed", dim);
+      const match = state.topic === "all" || (!!item && item.topics.indexOf(state.topic) !== -1);
+      el.style.display = match ? "" : "none";
     }
-  }
-
-  function isHovered(el) {
-    try { return !!(el && el.matches && el.matches(":hover")); } catch (e) { return false; }
-  }
-
-  function scrollToFlowItem(itemEl) {
-    if (!itemEl) return;
-    try {
-      itemEl.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "center", inline: "nearest" });
-    } catch (e) {
-      try { itemEl.scrollIntoView(); } catch (e2) {}
-    }
-    flashFlowItem(itemEl);
-  }
-
-  function flashFlowItem(itemEl) {
-    if (!writingEls || !itemEl) return;
-    if (flowFlashTimer) { clearTimeout(flowFlashTimer); flowFlashTimer = null; }
-    clearFlowFocus();
-    if (itemEl.classList.contains("is-dimmed")) {
-      itemEl.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "center", inline: "nearest" });
-      return;
-    }
-    writingEls.stream.classList.add("has-focus");
-    itemEl.classList.add("is-focus");
-    itemEl.style.transition = "text-shadow .3s ease, opacity .3s ease, filter .3s ease";
-    itemEl.style.textShadow = state.theme === "night" ? "0 0 18px rgba(180,215,240,0.55)" : "0 0 18px rgba(255,255,255,0.85)";
-    flowFlashTimer = setTimeout(function () {
-      flowFlashTimer = null;
-      if (!itemEl) return;
-      itemEl.style.textShadow = "";
-      if (!isHovered(itemEl)) {
-        itemEl.classList.remove("is-focus");
-        if (writingEls && !$(".flow-item.is-focus", writingEls.stream)) {
-          writingEls.stream.classList.remove("has-focus");
-        }
-      }
-    }, 900);
   }
 
   function renderReaderContent(item) {
@@ -1243,7 +1163,16 @@
     ro: null
   };
 
+  function callAiyukiSky(method, a, b) {
+    try {
+      const api = window.AiyukiSky;
+      if (api && typeof api[method] === "function") api[method](a, b);
+    } catch (e) {}
+  }
+
   function initSky() {
+    /* 旧 Sky 已停用：绘制与交互交由外部模块 window.AiyukiSky（sky.js）接管 */
+    return;
     const canvas = $("#orbit-canvas");
     const view = $("#view-sky");
     if (!canvas) return;
@@ -1992,17 +1921,8 @@
       buttons[i].setAttribute("aria-pressed", active ? "true" : "false");
     }
     drawBrandLogo();
-    if (sky.canvas) {
-      sky.palette = getSkyPalette(theme);
-      sky.dirty = true;
-      if (state.view === "sky" && (!reducedMotion || initial)) {
-        drawSky();
-        sky.dirty = false;
-      }
-    }
+    if (state.view === "sky") callAiyukiSky("setTheme", state.theme);
     if (!initial) {
-      updateSkyCopy();
-      refreshSkyHover();
       if (reducedMotion && state.view === "home") snow.dirty = true;
     }
   }
@@ -2069,15 +1989,7 @@
     if (aboutEls) renderAbout();
     const closeBtn = $("#reader-close");
     if (closeBtn) closeBtn.setAttribute("aria-label", d.close);
-    updateSkyCopy();
-    if (sky.canvas) {
-      sky.dirty = true;
-      refreshSkyHover();
-      if (state.view === "sky" && reducedMotion) {
-        drawSky();
-        sky.dirty = false;
-      }
-    }
+    if (state.view === "sky") callAiyukiSky("setLang", state.lang);
     if (readerOpenId && writingEls) {
       const item = getWritingById(readerOpenId);
       if (item) renderReaderContent(item);
@@ -2168,6 +2080,10 @@
     }
     state.view = view;
     document.body.classList.toggle("on-home", view === "home");
+    document.body.classList.toggle("in-sky-view", view === "sky");
+    if (view === "sky") callAiyukiSky("enter", state.lang, state.theme);
+    else callAiyukiSky("leave");
+    drawBrandLogo();
     for (let i = 0; i < navEls.length; i++) {
       const item = navEls[i];
       const active = item.dataset.view === view;
@@ -2200,24 +2116,6 @@
       closeReader();
       clearFlowFocus();
     }
-    if (view === "sky") {
-      if (sky.canvas) {
-        resizeSky();
-        updateSkyCopy();
-        sky.dirty = true;
-        refreshSkyHover();
-        if (reducedMotion) {
-          drawSky();
-          sky.dirty = false;
-        }
-      }
-    } else {
-      if (sky.label) sky.label.classList.remove("is-visible");
-      sky.hoverIndex = -1;
-      sky.labelId = null;
-      sky.labelLang = null;
-      if (sky.canvas) sky.canvas.style.cursor = "default";
-    }
   }
 
   /* ============================================================
@@ -2236,13 +2134,6 @@
             drawSnowStatic();
             snow.dirty = false;
           }
-          if (state.view === "sky" && sky.canvas) {
-            sky.dirty = true;
-            drawSky();
-            sky.dirty = false;
-          }
-        } else {
-          sky.dirty = true;
         }
       };
       if (typeof motionQuery.addEventListener === "function") motionQuery.addEventListener("change", handler);
@@ -2251,8 +2142,6 @@
     document.addEventListener("visibilitychange", function () {
       lastTs = 0;
       if (!document.hidden) {
-        updateSkyCopy();
-        if (state.view === "sky") sky.dirty = true;
         if (state.view === "home" && reducedMotion) snow.dirty = true;
       }
     });
@@ -2283,20 +2172,6 @@
         } else if (snow.dirty) {
           drawSnowStatic();
           snow.dirty = false;
-        }
-      }
-
-      if (state.view === "sky" && sky.canvas) {
-        if (!reducedMotion) {
-          sky.time += dt;
-          const k = 1 - Math.exp(-dt * 2.4);
-          sky.parallax += (sky.targetParallax - sky.parallax) * k;
-          if (sky.mouse.inside) refreshSkyHover();
-          drawSky();
-          sky.dirty = false;
-        } else if (sky.dirty) {
-          drawSky();
-          sky.dirty = false;
         }
       }
     }

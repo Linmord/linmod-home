@@ -4,10 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#d6e1e2">
-  <meta name="description" content="aiyue.fm — 爱月的个人主页：手札、星象与关于。">
-  <title>aiyue.fm</title>
+  <meta name="description" content="AiTsuki · 爱月的个人主页：手札、星空与关于。">
+  <title>AiTsuki · 爱月</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="styles.css?v=elm1">
+  <link rel="stylesheet" href="styles.css?v=elm4">
 </head>
 <body data-theme="day" data-lang="zh" class="on-home is-booting">
   <div class="ambient-bg" aria-hidden="true"></div>
@@ -34,8 +34,8 @@
       <div class="grain-overlay" aria-hidden="true"></div>
 
       <header id="top-bar" class="top-bar">
-        <a href="#home" class="brand" id="brand-link" data-view="home" aria-label="aiyue.fm 首页">
-          <canvas id="brand-logo" width="200" height="30"></canvas>
+        <a href="#home" class="brand" id="brand-link" data-view="home" aria-label="AiTsuki 首页">
+          <canvas id="brand-logo" width="240" height="30"></canvas>
         </a>
         <nav class="main-nav" aria-label="主导航">
           <a class="nav-item" data-view="writing" href="#writing">Writing</a>
@@ -60,17 +60,13 @@
       </section>
 
       <section id="view-writing" class="view view-writing" data-view-section="writing">
+        <div class="writing-head-row">
+          <h2 id="writing-page-title" class="writing-page-title"></h2>
+        </div>
         <div id="topic-bar" class="topic-bar"></div>
         <div id="stream-scroll" class="stream-scroll">
-          <div class="writing-inner">
-            <aside class="writing-side">
-              <div id="writing-year">2026</div>
-              <div id="writing-count">8</div>
-            </aside>
-            <div id="writing-stream" class="writing-stream"></div>
-          </div>
+          <div id="writing-stream" class="writing-stream"></div>
         </div>
-        <aside id="writing-rail" class="writing-rail" aria-label="文章缩略导航"></aside>
         <div id="essay-reader" class="essay-reader" hidden>
           <button id="reader-close" class="reader-close" type="button" aria-label="关闭阅读">×</button>
           <h2 id="reader-title"></h2>
@@ -80,11 +76,17 @@
       </section>
 
       <section id="view-sky" class="view view-sky" data-view-section="sky">
-        <canvas id="orbit-canvas"></canvas>
+        <canvas id="sky-canvas"></canvas>
         <div class="sky-copy">
+          <p id="sky-kicker" class="sky-kicker">LUNAR OBSERVATORY</p>
           <h2 id="sky-date"></h2>
           <p id="sky-desc"></p>
           <p id="sky-sub"></p>
+        </div>
+        <div class="sky-controls">
+          <span id="phase-label" class="phase-label">月相拨盘</span>
+          <input id="phase-range" type="range" min="0" max="100" step="0.2" value="50" aria-label="月相" />
+          <button id="phase-live-btn" type="button" class="phase-live-btn">今夜月亮</button>
         </div>
         <div id="sky-hover-label" class="sky-hover-label"></div>
       </section>
@@ -99,7 +101,7 @@
       </section>
 
       <footer class="bottom-bar">
-        <div class="bottom-left">© 2026 <span class="site-tag">aiyue.fm</span></div>
+        <div class="bottom-left">© 2026 <span class="site-tag">AiTsuki</span></div>
         <div class="bottom-right">
           <button id="lang-btn" class="lang-btn" type="button">中文</button>
           <span class="sep" aria-hidden="true">|</span>
@@ -115,6 +117,7 @@
   </div>
 
   <div id="toast" class="toast" role="status"></div>
-  <script src="app.js?v=elm1"></script>
+  <script src="sky.js?v=elm4"></script>
+  <script src="app.js?v=elm4"></script>
 </body>
 </html>
