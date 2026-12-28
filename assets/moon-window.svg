@@ -1,0 +1,261 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 560" width="560" height="560" role="img" aria-labelledby="mw-title mw-desc">
+  <title id="mw-title">月光小窗</title>
+  <desc id="mw-desc">樱花枝下，一轮打着盹的月亮照着书桌：亮着屏幕的笔记本电脑、一杯热茶，还有一只戴着铃铛项圈的小猫。</desc>
+  <defs>
+    <linearGradient id="mw-sky" x1="120" y1="60" x2="470" y2="540" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#D8C5F8"/>
+      <stop offset=".42" stop-color="#F0D3EE"/>
+      <stop offset=".74" stop-color="#FFE1DD"/>
+      <stop offset="1" stop-color="#FFF2E5"/>
+    </linearGradient>
+    <radialGradient id="mw-moon" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(386 128) rotate(56) scale(76)">
+      <stop offset="0" stop-color="#FFF9E3"/>
+      <stop offset=".62" stop-color="#FBE4A9"/>
+      <stop offset="1" stop-color="#F3C97F"/>
+    </radialGradient>
+    <linearGradient id="mw-desk" x1="280" y1="396" x2="280" y2="560" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFF9F5"/>
+      <stop offset=".45" stop-color="#FCE8EE"/>
+      <stop offset="1" stop-color="#F4D5E3"/>
+    </linearGradient>
+    <linearGradient id="mw-lid" x1="112" y1="290" x2="276" y2="430" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FBF6FD"/>
+      <stop offset=".55" stop-color="#E3D6F6"/>
+      <stop offset="1" stop-color="#C7B5E8"/>
+    </linearGradient>
+    <linearGradient id="mw-screen" x1="142" y1="296" x2="244" y2="396" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#5A4569"/>
+      <stop offset="1" stop-color="#3D2E49"/>
+    </linearGradient>
+    <linearGradient id="mw-mug" x1="298" y1="374" x2="340" y2="424" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F9C6D4"/>
+      <stop offset="1" stop-color="#E68FAE"/>
+    </linearGradient>
+    <linearGradient id="mw-petal" x1="-9" y1="-21" x2="8" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset=".52" stop-color="#FBD1DD"/>
+      <stop offset="1" stop-color="#F199B4"/>
+    </linearGradient>
+    <linearGradient id="mw-bell" x1="394" y1="414" x2="404" y2="425" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FBE1A0"/>
+      <stop offset="1" stop-color="#E7B15F"/>
+    </linearGradient>
+    <filter id="mw-glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="16"/>
+    </filter>
+    <filter id="mw-soft" x="-15%" y="-20%" width="130%" height="150%">
+      <feDropShadow dx="0" dy="8" stdDeviation="9" flood-color="#8C577A" flood-opacity=".2"/>
+    </filter>
+    <clipPath id="mw-window">
+      <circle cx="280" cy="280" r="248"/>
+    </clipPath>
+    <g id="mw-star">
+      <path d="M0-12C1.5-3.8 3.8-1.5 12 0 3.8 1.5 1.5 3.8 0 12-1.5 3.8-3.8 1.5-12 0-3.8-1.5-1.5-3.8 0-12Z"/>
+    </g>
+    <path id="mw-petal-shape" d="M0 0C-9-7-11-17-4-21L0-17 4-21C11-17 9-7 0 0Z"/>
+    <g id="mw-flower">
+      <g fill="url(#mw-petal)" stroke="#FFFFFF" stroke-opacity=".55" stroke-width=".8">
+        <path d="M0-2C-10-7-12-18-5-23-2-25 2-25 5-23 12-18 10-7 0-2Z"/>
+        <path d="M0-2C-10-7-12-18-5-23-2-25 2-25 5-23 12-18 10-7 0-2Z" transform="rotate(72)"/>
+        <path d="M0-2C-10-7-12-18-5-23-2-25 2-25 5-23 12-18 10-7 0-2Z" transform="rotate(144)"/>
+        <path d="M0-2C-10-7-12-18-5-23-2-25 2-25 5-23 12-18 10-7 0-2Z" transform="rotate(216)"/>
+        <path d="M0-2C-10-7-12-18-5-23-2-25 2-25 5-23 12-18 10-7 0-2Z" transform="rotate(288)"/>
+      </g>
+      <circle r="4.6" fill="#F4C36B"/>
+      <g fill="#DCA044">
+        <circle cx="0" cy="-2.6" r="1.05"/>
+        <circle cx="2.5" cy=".9" r="1.05"/>
+        <circle cx="-2.5" cy=".9" r="1.05"/>
+      </g>
+    </g>
+  </defs>
+
+  <!-- outer orbit rings -->
+  <circle cx="280" cy="280" r="261" fill="none" stroke="#FFFFFF" stroke-opacity=".8" stroke-width="1.5"/>
+  <circle cx="280" cy="280" r="270" fill="none" stroke="#C993AC" stroke-opacity=".42" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="1 11"/>
+
+  <!-- sky -->
+  <circle cx="280" cy="280" r="248" fill="url(#mw-sky)"/>
+
+  <g clip-path="url(#mw-window)">
+    <!-- soft atmosphere -->
+    <circle cx="112" cy="128" r="96" fill="#FFFFFF" opacity=".16"/>
+    <circle cx="448" cy="250" r="114" fill="#FFE1EC" opacity=".38"/>
+    <circle cx="220" cy="288" r="118" fill="#FFFFFF" opacity=".1"/>
+    <path d="M68 206A230 230 0 0 1 190 68" fill="none" stroke="#FFFFFF" stroke-opacity=".36" stroke-width="7" stroke-linecap="round"/>
+
+    <!-- constellation & stars -->
+    <path d="M228 108 288 74 340 72" fill="none" stroke="#FFF9E4" stroke-opacity=".42" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="2 6"/>
+    <g fill="#FFF7DD">
+      <use href="#mw-star" transform="translate(228 108) scale(.95)"/>
+      <use href="#mw-star" transform="translate(288 74) scale(.52)" opacity=".92"/>
+      <use href="#mw-star" transform="translate(340 72) scale(.44)" opacity=".85"/>
+      <use href="#mw-star" transform="translate(482 250) scale(.82)"/>
+      <use href="#mw-star" transform="translate(486 294) scale(.44)"/>
+      <use href="#mw-star" transform="translate(160 300) scale(.52)" opacity=".85"/>
+    </g>
+    <g fill="#FFF8E8">
+      <circle cx="194" cy="142" r="2.6"/>
+      <circle cx="262" cy="184" r="2"/>
+      <circle cx="326" cy="130" r="1.8" opacity=".85"/>
+      <circle cx="464" cy="292" r="2.2"/>
+      <circle cx="504" cy="222" r="1.7" opacity=".8"/>
+      <circle cx="86" cy="318" r="2"/>
+      <circle cx="512" cy="324" r="2"/>
+      <circle cx="300" cy="104" r="1.6" opacity=".75"/>
+    </g>
+
+    <!-- sleepy moon -->
+    <circle cx="402" cy="150" r="82" fill="#FFEAA9" opacity=".62" filter="url(#mw-glow)"/>
+    <circle cx="402" cy="150" r="58" fill="url(#mw-moon)"/>
+    <g fill="#D99C5F" opacity=".17">
+      <circle cx="432" cy="140" r="5.5"/>
+      <circle cx="424" cy="178" r="3.4"/>
+      <circle cx="380" cy="122" r="3"/>
+      <circle cx="442" cy="162" r="2.2"/>
+    </g>
+    <path d="M372 130A38 38 0 0 1 398 110" fill="none" stroke="#FFFFFF" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/>
+    <g fill="none" stroke="#8A5A4F" stroke-width="2.6" stroke-linecap="round">
+      <path d="M382 153q7 7 14 0"/>
+      <path d="M408 153q7 7 14 0"/>
+      <path d="M397 165q5 4.5 10 0" stroke-width="2.3"/>
+    </g>
+    <g fill="#F29CB5" opacity=".5">
+      <ellipse cx="379" cy="166" rx="7.5" ry="4.2"/>
+      <ellipse cx="425" cy="166" rx="7.5" ry="4.2"/>
+    </g>
+    <g fill="#FFFFFF" opacity=".5">
+      <ellipse cx="372" cy="215" rx="60" ry="14"/>
+      <ellipse cx="422" cy="208" rx="38" ry="16"/>
+      <ellipse cx="448" cy="219" rx="46" ry="11"/>
+    </g>
+
+    <!-- cherry blossom branch -->
+    <g fill="none" stroke="#9A657A" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M-14 178C42 162 90 168 138 191c44 21 74 49 114 63" stroke-width="7"/>
+      <path d="M92 178c18-26 36-46 66-62" stroke-width="4.5"/>
+      <path d="M132 190c14 18 14 40 4 62" stroke-width="4"/>
+      <path d="M184 214c22-15 42-18 66-12" stroke-width="3.5"/>
+    </g>
+    <g fill="#B6CFC0">
+      <path d="M116 160c6-14 22-17 34-12-8 14-24 18-34 12Z"/>
+      <path d="M146 214c14-6 30-2 38 10-16 4-30 0-38-10Z"/>
+      <path d="M206 204c8-12 22-16 34-12-8 12-22 16-34 12Z" fill="#C8DACC"/>
+    </g>
+    <g fill="#F5A5BD">
+      <circle cx="106" cy="161" r="4.6"/>
+      <circle cx="176" cy="186" r="3.8"/>
+      <circle cx="220" cy="198" r="3.2"/>
+    </g>
+    <use href="#mw-flower" transform="translate(74 154) rotate(8) scale(1.32)"/>
+    <use href="#mw-flower" transform="translate(126 136) rotate(34) scale(1.04)"/>
+    <use href="#mw-flower" transform="translate(158 116) rotate(15) scale(1.12)"/>
+    <use href="#mw-flower" transform="translate(202 207) rotate(40) scale(1.28)"/>
+    <use href="#mw-flower" transform="translate(244 250) rotate(18) scale(.95)"/>
+    <use href="#mw-flower" transform="translate(136 248) rotate(50) scale(.78)"/>
+
+    <!-- drifting petals -->
+    <g fill="url(#mw-petal)">
+      <use href="#mw-petal-shape" transform="translate(292 142) rotate(28) scale(1.05)"/>
+      <use href="#mw-petal-shape" transform="translate(338 218) rotate(-38) scale(.72)" opacity=".88"/>
+      <use href="#mw-petal-shape" transform="translate(486 274) rotate(64) scale(.82)"/>
+      <use href="#mw-petal-shape" transform="translate(102 282) rotate(-24) scale(.7)"/>
+      <use href="#mw-petal-shape" transform="translate(266 278) rotate(110) scale(.55)" opacity=".78"/>
+    </g>
+
+    <!-- distant hills -->
+    <path d="M-10 356c100-30 190 4 290-14s190 2 290-22v240H-10Z" fill="#D7C4F1" opacity=".4"/>
+    <path d="M-10 376c130-26 210 2 310-12s190 2 270-14v210H-10Z" fill="#F8D5E3" opacity=".62"/>
+
+    <!-- desk -->
+    <ellipse cx="278" cy="432" rx="204" ry="22" fill="#EDC5D8" opacity=".5"/>
+    <path d="M-10 408c90-16 188-12 290-6s182-10 290 0v158H-10Z" fill="url(#mw-desk)" filter="url(#mw-soft)"/>
+    <path d="M-10 408c90-16 188-12 290-6s182-10 290 0" fill="none" stroke="#FFFFFF" stroke-opacity=".85" stroke-width="3" stroke-linecap="round"/>
+
+    <!-- laptop -->
+    <ellipse cx="188" cy="428" rx="98" ry="10" fill="#C58AA6" opacity=".22"/>
+    <rect x="112" y="290" width="146" height="118" rx="13" fill="url(#mw-lid)" stroke="#FFFFFF" stroke-opacity=".85" stroke-width="2"/>
+    <rect x="122" y="299" width="126" height="94" rx="8" fill="url(#mw-screen)"/>
+    <g fill="#F7A7BE">
+      <circle cx="132" cy="311" r="2.2"/>
+    </g>
+    <circle cx="139" cy="311" r="2.2" fill="#F4CF82"/>
+    <circle cx="146" cy="311" r="2.2" fill="#B8A6E0"/>
+    <text x="132" y="334" font-family="ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="12.5" font-weight="600" fill="#FFDCE7">&gt; hello, moon</text>
+    <text x="132" y="357" font-family="ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="15.5" font-weight="700" fill="#FFF1C4">aiyue</text>
+    <rect x="183" y="344" width="7" height="15" rx="2" fill="#F3A6C0"/>
+    <g fill="#C9B8EC">
+      <rect x="132" y="369" width="52" height="4" rx="2" opacity=".6"/>
+      <rect x="132" y="379" width="76" height="4" rx="2" opacity=".35"/>
+    </g>
+    <path d="M104 406h164l16 15c3 4 0 9-5 9H91c-5 0-8-5-5-9Z" fill="url(#mw-lid)" stroke="#FFFFFF" stroke-opacity=".85" stroke-width="2" stroke-linejoin="round"/>
+    <rect x="164" y="411" width="42" height="5" rx="2.5" fill="#B5A1DB" opacity=".65"/>
+
+    <!-- tea -->
+    <ellipse cx="321" cy="426" rx="32" ry="6" fill="#C58AA6" opacity=".22"/>
+    <g fill="none" stroke="#FFFFFF" stroke-linecap="round">
+      <path d="M311 362c-7-9 5-13-1-24" stroke-width="3" opacity=".75"/>
+      <path d="M327 360c-6-8 4-13 0-22" stroke-width="2.4" opacity=".55"/>
+    </g>
+    <path d="M340 385c17-4 20 23 1 24" fill="none" stroke="#E896B2" stroke-width="7" stroke-linecap="round"/>
+    <rect x="298" y="374" width="44" height="49" rx="12" fill="url(#mw-mug)" stroke="#FFFFFF" stroke-opacity=".65" stroke-width="2"/>
+    <path d="M318.5 391c-9.5-8-7.4-18.8-2-15.4 1.5 1 2.2 2.5 2.2 3.6 0-1.1.7-2.6 2.2-3.6 5.4-3.4 7.5 7.4 2 15.4-1.2 1.6-3.2 1.6-4.4 0Z" fill="#FFF4EF" opacity=".95"/>
+    <ellipse cx="320" cy="376" rx="21" ry="5.5" fill="#FFE8EF"/>
+    <ellipse cx="320" cy="376.5" rx="15.5" ry="3.4" fill="#E7A075" opacity=".85"/>
+
+    <!-- cat -->
+    <ellipse cx="404" cy="451" rx="48" ry="7" fill="#C58AA6" opacity=".24"/>
+    <path d="M433 436c35 2 29 19-13 15-16-2-29-5-38-11" fill="none" stroke="#4B394E" stroke-width="12" stroke-linecap="round"/>
+    <path d="M444 442c8 4 4 8-8 8" fill="none" stroke="#6B5570" stroke-width="3" stroke-linecap="round" opacity=".5"/>
+    <path d="M365 447c-10-24 1-49 33-51 33-2 48 22 43 51Z" fill="#4B394E"/>
+    <path d="M384 438c2-18 14-26 24-20 10 8 12 20 12 29Z" fill="#59445C" opacity=".5"/>
+    <path d="M371 372l-7-32c-1-6 5-8 10-4l19 17Z" fill="#4B394E"/>
+    <path d="M405 353l19-15c5-4 11-2 11 4l-2 30Z" fill="#4B394E"/>
+    <circle cx="398" cy="388" r="31" fill="#4B394E"/>
+    <path d="M370 364l-2-18 14 11Z" fill="#EFA9BF" opacity=".85"/>
+    <path d="M414 354l14-11 1 18Z" fill="#EFA9BF" opacity=".85"/>
+    <g fill="none" stroke="#FFF3E9" stroke-width="2.8" stroke-linecap="round">
+      <path d="M381 388q6.5 6.5 13 0"/>
+      <path d="M403 388q6.5 6.5 13 0"/>
+    </g>
+    <path d="M394 394q4-2 8 0 0 4-4 6-4-2-4-6Z" fill="#F5A9BE"/>
+    <path d="M394 402q4 3.5 8 0" fill="none" stroke="#F5A9BE" stroke-width="1.8" stroke-linecap="round" opacity=".9"/>
+    <g fill="#F197B3" opacity=".5">
+      <ellipse cx="376" cy="399" rx="6.5" ry="3.8"/>
+      <ellipse cx="421" cy="399" rx="6.5" ry="3.8"/>
+    </g>
+    <g fill="none" stroke="#FFF3E9" stroke-width="1.4" stroke-linecap="round" opacity=".52">
+      <path d="M366 397l-13-4"/>
+      <path d="M366 402l-12 4"/>
+      <path d="M430 397l13-4"/>
+      <path d="M430 402l12 4"/>
+    </g>
+    <path d="M377 410q21 10 44-2" fill="none" stroke="#F19CB8" stroke-width="5.5" stroke-linecap="round"/>
+    <path d="M380 411q18 8 38-1" fill="none" stroke="#FFD3E0" stroke-width="1.3" stroke-linecap="round" opacity=".7"/>
+    <circle cx="399" cy="419" r="5.8" fill="url(#mw-bell)" stroke="#FFF6E8" stroke-width="1.2"/>
+    <path d="M395.5 420h7" fill="none" stroke="#C99146" stroke-width="1.2" stroke-linecap="round"/>
+    <circle cx="399" cy="422.4" r="1.1" fill="#B77E38"/>
+    <use href="#mw-star" transform="translate(441 358) scale(.45)" fill="#FFF7DC"/>
+
+    <!-- petals resting on the desk -->
+    <g fill="url(#mw-petal)">
+      <use href="#mw-petal-shape" transform="translate(334 446) rotate(72) scale(.55)"/>
+      <use href="#mw-petal-shape" transform="translate(118 444) rotate(-20) scale(.5)" opacity=".92"/>
+      <use href="#mw-petal-shape" transform="translate(468 436) rotate(110) scale(.45)" fill="#F9D7E3"/>
+    </g>
+  </g>
+
+  <!-- glass rim -->
+  <circle cx="280" cy="280" r="248" fill="none" stroke="#FFFFFF" stroke-opacity=".88" stroke-width="4"/>
+
+  <!-- corner confetti -->
+  <g>
+    <use href="#mw-star" transform="translate(42 80) scale(.7)" fill="#F2B5C8"/>
+    <use href="#mw-star" transform="translate(524 72) scale(.46)" fill="#D5C0EF"/>
+    <use href="#mw-star" transform="translate(48 486) scale(.5)" fill="#D5C0EF"/>
+    <use href="#mw-star" transform="translate(516 492) scale(.7)" fill="#F4BECC"/>
+    <circle cx="26" cy="274" r="3" fill="#FFFFFF" fill-opacity=".85"/>
+    <circle cx="534" cy="322" r="3.5" fill="#F3B6CA" fill-opacity=".8"/>
+    <circle cx="160" cy="534" r="3" fill="#C7B3E9" fill-opacity=".8"/>
+  </g>
+</svg>
