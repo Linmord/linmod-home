@@ -1,0 +1,790 @@
+/* ============================================================
+   V1 · 星月环游 / Moonlit Cosmos
+   ============================================================ */
+
+:root {
+  --ink: #4d3660;
+  --ink-soft: #7a648c;
+  --ink-faint: #8b759d;
+  --glass: rgba(255, 250, 253, 0.62);
+  --glass-strong: rgba(255, 252, 254, 0.78);
+  --glass-border: rgba(255, 255, 255, 0.75);
+  --shadow-soft: 0 20px 60px rgba(190, 130, 190, 0.18);
+  --font: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  overflow-x: hidden;
+}
+
+body {
+  position: relative;
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+  color: var(--ink);
+  font-family: var(--font);
+  line-height: 1.5;
+  background-color: #f3e3ff;
+  background-image:
+    radial-gradient(ellipse at 75% 25%, #f6d5ff 0%, transparent 55%),
+    radial-gradient(ellipse at 20% 80%, #ffd6e8 0%, transparent 50%),
+    linear-gradient(160deg, #f9ecff 0%, #ecdfff 45%, #ffe3ef 100%);
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* 背景中极淡的星点，位于 3D 画布之后 */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.8;
+  background-image:
+    radial-gradient(circle at 8% 16%, rgba(255, 255, 255, 0.95) 0 1.2px, transparent 2px),
+    radial-gradient(circle at 18% 38%, rgba(255, 255, 255, 0.75) 0 1px, transparent 1.8px),
+    radial-gradient(circle at 27% 9%, rgba(206, 164, 255, 0.7) 0 1.4px, transparent 2.2px),
+    radial-gradient(circle at 36% 62%, rgba(255, 255, 255, 0.7) 0 1px, transparent 1.8px),
+    radial-gradient(circle at 44% 24%, rgba(255, 200, 236, 0.75) 0 1.3px, transparent 2.2px),
+    radial-gradient(circle at 57% 12%, rgba(255, 255, 255, 0.85) 0 1.2px, transparent 2px),
+    radial-gradient(circle at 63% 46%, rgba(206, 164, 255, 0.6) 0 1.2px, transparent 2px),
+    radial-gradient(circle at 72% 8%, rgba(255, 255, 255, 0.85) 0 1.4px, transparent 2.3px),
+    radial-gradient(circle at 81% 56%, rgba(255, 255, 255, 0.65) 0 1px, transparent 1.8px),
+    radial-gradient(circle at 89% 22%, rgba(255, 200, 236, 0.7) 0 1.3px, transparent 2.2px),
+    radial-gradient(circle at 93% 74%, rgba(255, 255, 255, 0.7) 0 1px, transparent 1.8px),
+    radial-gradient(circle at 12% 78%, rgba(206, 164, 255, 0.55) 0 1.3px, transparent 2.2px),
+    radial-gradient(circle at 31% 89%, rgba(255, 255, 255, 0.7) 0 1px, transparent 1.8px),
+    radial-gradient(circle at 67% 84%, rgba(255, 200, 236, 0.55) 0 1.2px, transparent 2px),
+    radial-gradient(circle at 86% 92%, rgba(206, 164, 255, 0.5) 0 1.4px, transparent 2.2px);
+  background-repeat: no-repeat;
+}
+
+/* ============================================================
+   Three.js 画布
+   ============================================================ */
+
+#cosmos-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+  display: block;
+}
+
+/* ============================================================
+   左上角玻璃胶囊返回链接
+   ============================================================ */
+
+.back-link {
+  position: fixed;
+  top: 18px;
+  left: 18px;
+  z-index: 50;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: rgba(255, 250, 253, 0.72);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  box-shadow: 0 8px 24px rgba(155, 105, 175, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  color: #5a3d70;
+  font-family: var(--font);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  line-height: 1.3;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+}
+
+.back-link:hover {
+  transform: translateY(-1px);
+  background: rgba(255, 252, 254, 0.9);
+  box-shadow: 0 12px 30px rgba(155, 105, 175, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.back-link:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.back-link:focus-visible {
+  outline: 2px solid #b58ad6;
+  outline-offset: 3px;
+}
+
+/* ============================================================
+   页面主体（桌面端：左侧偏中，右侧留给星球）
+   ============================================================ */
+
+.page {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: clamp(92px, 11vh, 124px) 6vw 64px;
+}
+
+.profile {
+  position: relative;
+  width: 100%;
+  max-width: 540px;
+  min-width: 0;
+}
+
+/* ---------- 眉标 ---------- */
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 22px;
+  padding: 7px 14px 7px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  background: rgba(255, 250, 253, 0.56);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
+  box-shadow: 0 8px 24px rgba(190, 130, 190, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  color: #76548f;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.eyebrow-dot {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffffff 0%, #ddb3ff 48%, #a973e2 100%);
+  box-shadow: 0 0 0 4px rgba(202, 164, 240, 0.18), 0 0 12px rgba(181, 126, 230, 0.6);
+  animation: moon-pulse 3.8s ease-in-out infinite;
+}
+
+@keyframes moon-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 4px rgba(202, 164, 240, 0.16), 0 0 10px rgba(181, 126, 230, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(202, 164, 240, 0.08), 0 0 18px rgba(181, 126, 230, 0.8);
+  }
+}
+
+/* ---------- 大标题 ---------- */
+
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.04em 0.26em;
+  margin: 0;
+  padding: 0;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.title-cn {
+  font-size: clamp(2.6rem, 6vw, 4.6rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.04;
+  color: #4d3660;
+  text-shadow: 0 2px 0 rgba(255, 255, 255, 0.45), 0 16px 38px rgba(163, 103, 190, 0.2);
+}
+
+.title-en {
+  position: relative;
+  display: inline-block;
+  padding-left: 0.95em;
+  color: #8c66a7;
+  font-size: clamp(1.1rem, 2.05vw, 1.62rem);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  line-height: 1.2;
+}
+
+.title-en::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0.08em;
+  width: 0.55em;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(140, 102, 167, 0.12), #8c66a7);
+  transform: translateY(-50%);
+}
+
+.title-en::after {
+  content: "✦";
+  position: relative;
+  top: -0.55em;
+  margin-left: 0.32em;
+  color: #c793dd;
+  font-size: 0.52em;
+  font-style: normal;
+  letter-spacing: 0;
+  text-shadow: 0 0 12px rgba(199, 147, 221, 0.7);
+}
+
+/* ---------- 签名 ---------- */
+
+.tagline {
+  max-width: 29em;
+  margin: 24px 0 28px;
+  color: var(--ink-soft);
+  font-size: clamp(1rem, 1.35vw, 1.1rem);
+  font-weight: 400;
+  letter-spacing: 0.045em;
+  line-height: 1.95;
+}
+
+/* ---------- 兴趣胶囊 ---------- */
+
+.interests {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 32px;
+  padding: 0;
+  list-style: none;
+}
+
+.interest {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 15px 8px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  background: rgba(255, 250, 253, 0.56);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  backdrop-filter: blur(16px) saturate(150%);
+  box-shadow: 0 8px 22px rgba(190, 130, 190, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  color: #5d4374;
+  font-size: 0.86rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.3;
+  transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+}
+
+.interest:hover {
+  transform: translateY(-2px);
+  background: rgba(255, 252, 254, 0.84);
+  box-shadow: 0 12px 28px rgba(190, 130, 190, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+.interest-dot {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.dot-code {
+  background: radial-gradient(circle at 35% 30%, #ffffff 0%, #b79cf7 50%, #8a67e6 100%);
+  box-shadow: 0 0 0 3px rgba(157, 123, 234, 0.16), 0 0 10px rgba(138, 103, 230, 0.55);
+}
+
+.dot-linux {
+  background: radial-gradient(circle at 35% 30%, #ffffff 0%, #ffc4a6 50%, #ee976e 100%);
+  box-shadow: 0 0 0 3px rgba(242, 162, 126, 0.16), 0 0 10px rgba(238, 151, 110, 0.55);
+}
+
+.dot-ai {
+  background: radial-gradient(circle at 35% 30%, #ffffff 0%, #ffb1d4 50%, #ed7fb7 100%);
+  box-shadow: 0 0 0 3px rgba(239, 134, 189, 0.16), 0 0 10px rgba(237, 127, 183, 0.55);
+}
+
+.dot-tea {
+  background: radial-gradient(circle at 35% 30%, #ffffff 0%, #a8e2d2 50%, #6cc4ae 100%);
+  box-shadow: 0 0 0 3px rgba(127, 203, 183, 0.16), 0 0 10px rgba(108, 196, 174, 0.55);
+}
+
+/* ---------- 社媒卡片 ---------- */
+
+.socials {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.social-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-width: 0;
+  min-height: 72px;
+  padding: 13px 18px 13px 14px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  background: rgba(255, 250, 253, 0.62);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  backdrop-filter: blur(22px) saturate(150%);
+  box-shadow: 0 20px 60px rgba(190, 130, 190, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  color: var(--ink);
+  text-decoration: none;
+  overflow: hidden;
+  transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.32s ease, background 0.32s ease, border-color 0.32s ease;
+}
+
+.social-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 8% 0%, rgba(255, 255, 255, 0.55) 0%, transparent 48%);
+  opacity: 0.85;
+  transition: opacity 0.32s ease;
+}
+
+.social-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(255, 255, 255, 0.95);
+  background: rgba(255, 252, 254, 0.78);
+  box-shadow: 0 26px 70px rgba(180, 115, 190, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+.social-card:hover::before {
+  opacity: 1;
+}
+
+.social-card:active {
+  transform: translateY(-1px) scale(0.995);
+}
+
+.social-card:focus-visible {
+  outline: 2px solid #b58ad6;
+  outline-offset: 3px;
+}
+
+.social-icon {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), 0 8px 18px rgba(120, 80, 150, 0.2);
+  transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.social-card:hover .social-icon {
+  transform: scale(1.06) rotate(-3deg);
+}
+
+.social-icon svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+}
+
+.icon-github {
+  background: linear-gradient(135deg, #6f5a98 0%, #a78bd8 100%);
+}
+
+.icon-x {
+  background: linear-gradient(135deg, #4d3660 0%, #8a5fa8 100%);
+}
+
+.icon-mail {
+  background: linear-gradient(135deg, #f39cbb 0%, #d9a6ef 100%);
+}
+
+.social-text {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.social-name {
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.25;
+}
+
+.social-handle {
+  color: var(--ink-soft);
+  font-size: 0.83rem;
+  letter-spacing: 0.01em;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.social-arrow {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin-left: auto;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  background: rgba(255, 255, 255, 0.55);
+  color: #8d6aa6;
+  font-size: 0.9rem;
+  line-height: 1;
+  transition: transform 0.3s ease, background 0.3s ease, color 0.3s ease;
+}
+
+.social-card:hover .social-arrow {
+  transform: translate(2px, -2px);
+  background: #ffffff;
+  color: #5e3f7a;
+}
+
+/* ---------- 邮箱行：链接卡片 + 独立复制按钮 ---------- */
+
+.email-row {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  width: 100%;
+}
+
+.email-card {
+  flex: 1 1 auto;
+  width: auto;
+}
+
+.copy-btn {
+  flex: 0 0 auto;
+  align-self: center;
+  min-width: 86px;
+  height: 48px;
+  padding: 0 16px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: rgba(255, 250, 253, 0.66);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  backdrop-filter: blur(20px) saturate(150%);
+  box-shadow: 0 14px 36px rgba(190, 130, 190, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  color: #5d3f78;
+  font-family: var(--font);
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.25s ease, background 0.25s ease, color 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.copy-btn:hover {
+  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 18px 44px rgba(180, 115, 190, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.copy-btn:active {
+  transform: translateY(0) scale(0.97);
+}
+
+.copy-btn:focus-visible {
+  outline: 2px solid #b58ad6;
+  outline-offset: 3px;
+}
+
+.copy-btn.is-copied {
+  border-color: rgba(255, 255, 255, 0.55);
+  background: linear-gradient(135deg, #8b68b5 0%, #b88ad9 100%);
+  box-shadow: 0 14px 36px rgba(150, 100, 200, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  color: #ffffff;
+}
+
+/* ---------- 底部小字 ---------- */
+
+.footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--ink-faint);
+  font-size: 0.76rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 1.7;
+}
+
+.footer::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 28px;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(122, 100, 140, 0.55), rgba(122, 100, 140, 0.12));
+}
+
+/* ---------- 右下角版本角标 ---------- */
+
+.edition-mark {
+  position: fixed;
+  right: 28px;
+  bottom: 26px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: rgba(94, 63, 122, 0.62);
+  font-family: var(--font);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.edition-num {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  background: rgba(255, 250, 253, 0.5);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: #6d4a86;
+  font-size: 0.64rem;
+  letter-spacing: 0;
+}
+
+.edition-line {
+  width: 34px;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(109, 74, 134, 0.5), rgba(109, 74, 134, 0));
+}
+
+/* ============================================================
+   紧凑布局：窄屏 / 竖屏平板
+   与 main.js 的 compact 模式保持一致
+   ============================================================ */
+
+@media (max-width: 1099.98px), (max-aspect-ratio: 115/100) {
+  .page {
+    align-items: flex-start;
+    padding: 46vh 24px 44px;
+  }
+
+  .profile {
+    margin: 0 auto;
+  }
+
+  .edition-mark {
+    display: none;
+  }
+}
+
+/* ============================================================
+   移动端：宽度 < 640px
+   ============================================================ */
+
+@media (max-width: 639.98px) {
+  body {
+    background-attachment: scroll;
+  }
+
+  .back-link {
+    top: 14px;
+    left: 14px;
+    padding: 8px 13px;
+    font-size: 0.78rem;
+  }
+
+  .page {
+    padding: 45vh 20px 36px;
+  }
+
+  .profile {
+    width: 100%;
+    max-width: 540px;
+    margin: 0 auto;
+  }
+
+  .eyebrow {
+    gap: 8px;
+    margin-bottom: 16px;
+    padding: 6px 12px 6px 10px;
+    font-size: 0.64rem;
+    letter-spacing: 0.16em;
+  }
+
+  .title {
+    gap: 0.04em 0.18em;
+  }
+
+  .title-en {
+    padding-left: 0.85em;
+    font-size: 1.05rem;
+  }
+
+  .tagline {
+    margin: 16px 0 22px;
+    font-size: 0.98rem;
+    letter-spacing: 0.03em;
+    line-height: 1.85;
+  }
+
+  .interests {
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+
+  .interest {
+    gap: 7px;
+    padding: 7px 12px 7px 10px;
+    font-size: 0.8rem;
+  }
+
+  .socials {
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .social-card {
+    min-height: 66px;
+    padding: 11px 13px 11px 11px;
+    gap: 12px;
+    border-radius: 18px;
+  }
+
+  .social-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 13px;
+  }
+
+  .social-icon svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .social-name {
+    font-size: 0.95rem;
+  }
+
+  .social-handle {
+    font-size: 0.78rem;
+  }
+
+  .social-arrow {
+    width: 28px;
+    height: 28px;
+    font-size: 0.82rem;
+  }
+
+  .email-row {
+    gap: 8px;
+  }
+
+  .copy-btn {
+    min-width: 74px;
+    height: 44px;
+    padding: 0 11px;
+    border-radius: 14px;
+    font-size: 0.8rem;
+  }
+
+  .footer {
+    font-size: 0.72rem;
+    letter-spacing: 0.05em;
+  }
+}
+
+/* 触屏设备避免 hover 状态粘滞 */
+@media (hover: none) {
+  .social-card:hover,
+  .copy-btn:hover,
+  .interest:hover,
+  .back-link:hover {
+    transform: none;
+  }
+
+  .social-card:hover {
+    background: rgba(255, 250, 253, 0.62);
+    border-color: rgba(255, 255, 255, 0.75);
+    box-shadow: 0 20px 60px rgba(190, 130, 190, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  }
+
+  .social-card:hover .social-icon {
+    transform: none;
+  }
+
+  .social-card:hover .social-arrow {
+    transform: none;
+    background: rgba(255, 255, 255, 0.55);
+    color: #8d6aa6;
+  }
+
+  .copy-btn:hover {
+    background: rgba(255, 250, 253, 0.66);
+    box-shadow: 0 14px 36px rgba(190, 130, 190, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  }
+
+  .copy-btn.is-copied:hover {
+    background: linear-gradient(135deg, #8b68b5 0%, #b88ad9 100%);
+    color: #ffffff;
+  }
+
+  .interest:hover {
+    background: rgba(255, 250, 253, 0.56);
+  }
+
+  .back-link:hover {
+    background: rgba(255, 250, 253, 0.72);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eyebrow-dot {
+    animation: none;
+  }
+
+  .back-link,
+  .interest,
+  .social-card,
+  .social-icon,
+  .social-arrow,
+  .copy-btn {
+    transition-duration: 0.01ms;
+  }
+}

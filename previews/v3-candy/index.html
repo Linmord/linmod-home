@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#fff0f5" />
+  <meta name="description" content="爱月 Aiyue 的个人主页 —— 在代码与月光之间，把日子过得漂亮一点。" />
+  <title>爱月 Aiyue · Linmod Personal Space</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%23ff8fb8'/%3E%3Cstop offset='1' stop-color='%23c5a6ff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='30' fill='url(%23g)'/%3E%3Cpath d='M32 50C22 43 15 36.5 15 28.5A9.5 9.5 0 0 1 32 22a9.5 9.5 0 0 1 17 6.5C49 36.5 42 43 32 50Z' fill='%23fff'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <a class="back-link" href="../index.html">← 返回 4 版对比</a>
+
+  <div class="ambient" aria-hidden="true">
+    <span class="ambient-orb orb-a"></span>
+    <span class="ambient-orb orb-b"></span>
+    <span class="ambient-orb orb-c"></span>
+  </div>
+
+  <canvas id="candy-canvas" class="candy-canvas" aria-hidden="true"></canvas>
+
+  <main class="page">
+    <section class="profile-card" aria-labelledby="profile-name">
+      <header class="profile-header">
+        <div class="header-top">
+          <p class="eyebrow">LINMOD · PERSONAL SPACE</p>
+          <span class="moon-badge" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="moonGrad" x1="6" y1="4" x2="27" y2="28" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#ff9ec4" />
+                  <stop offset="1" stop-color="#a98be8" />
+                </linearGradient>
+              </defs>
+              <path d="M18.6 4.4a10.4 10.4 0 1 0 8.8 16.2 8.6 8.6 0 0 1-8.8-16.2Z" fill="url(#moonGrad)" />
+              <path d="M23.8 5.2l.9 2.2 2.2.9-2.2.9-.9 2.2-.9-2.2-2.2-.9 2.2-.9.9-2.2Z" fill="#ffb3cc" />
+            </svg>
+          </span>
+        </div>
+
+        <div class="title-row">
+          <h1 class="name" id="profile-name">爱月</h1>
+          <div class="name-aside">
+            <span class="name-en">Aiyue</span>
+            <span class="name-underline" aria-hidden="true"></span>
+          </div>
+        </div>
+
+        <p class="tagline">在代码与月光之间，把日子过得漂亮一点。</p>
+      </header>
+
+      <ul class="interests" aria-label="兴趣标签">
+        <li class="pill"><span class="pill-dot dot-code" aria-hidden="true"></span>Code</li>
+        <li class="pill"><span class="pill-dot dot-linux" aria-hidden="true"></span>Linux</li>
+        <li class="pill"><span class="pill-dot dot-ai" aria-hidden="true"></span>AI</li>
+        <li class="pill"><span class="pill-dot dot-cats" aria-hidden="true"></span>Cats &amp; Tea</li>
+      </ul>
+
+      <div class="section-head" aria-hidden="true">Find me around</div>
+
+      <nav class="socials" aria-label="社交媒体与联系方式">
+        <a class="social-card" href="https://github.com/Linmord" target="_blank" rel="noopener">
+          <span class="icon-tile icon-github" aria-hidden="true">
+            <svg viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+              <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8Z" />
+            </svg>
+          </span>
+          <span class="social-copy">
+            <span class="social-name">GitHub</span>
+            <span class="social-handle">@Linmord</span>
+          </span>
+          <span class="social-arrow" aria-hidden="true">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg">
+              <path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6" />
+            </svg>
+          </span>
+        </a>
+
+        <a class="social-card" href="https://x.com/AiTsukixiaolin" target="_blank" rel="noopener">
+          <span class="icon-tile icon-x" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+              <path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z" />
+            </svg>
+          </span>
+          <span class="social-copy">
+            <span class="social-name">X / Twitter</span>
+            <span class="social-handle">x.com/AiTsukixiaolin</span>
+          </span>
+          <span class="social-arrow" aria-hidden="true">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg">
+              <path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6" />
+            </svg>
+          </span>
+        </a>
+
+        <div class="social-card email-card">
+          <a class="email-link" href="mailto:w2638301509@gmail.com">
+            <span class="icon-tile icon-mail" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="mailGrad" x1="3" y1="5" x2="21" y2="19" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#ff8fb8" />
+                    <stop offset="0.55" stop-color="#c5a6ff" />
+                    <stop offset="1" stop-color="#95d8ff" />
+                  </linearGradient>
+                </defs>
+                <rect x="2.6" y="4.8" width="18.8" height="14.4" rx="4" fill="url(#mailGrad)" />
+                <path d="M4.4 7.6 12 13l7.6-5.4" fill="none" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+            <span class="social-copy">
+              <span class="social-name">Email</span>
+              <span class="social-handle">w2638301509@gmail.com</span>
+            </span>
+          </a>
+          <button type="button" class="copy-btn" data-email="w2638301509@gmail.com" aria-live="polite">复制</button>
+        </div>
+      </nav>
+
+      <footer class="card-foot">
+        <p class="interaction-hint">戳一戳空白处放烟花，鼠标推一推它们 ~</p>
+        <p class="copyright">© 2026 Aiyue · Crafted with Three.js</p>
+      </footer>
+    </section>
+  </main>
+
+  <script src="../vendor/three.min.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
