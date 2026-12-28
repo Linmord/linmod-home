@@ -8,8 +8,8 @@
 
   const LANG_ORDER = ["zh", "en", "ja"];
   const LANG_LABEL = { zh: "中文", en: "English", ja: "日本語" };
-  const THEMES = ["dawn", "day", "dusk", "night"];
-  const VIEWS = ["home", "writing", "sky", "about"];
+  const THEMES = ["day", "night"];
+  const VIEWS = ["home", "writing", "friends", "sky", "about"];
   const TOPICS = ["system", "code", "moon", "net"];
   const EMAIL = "w2638301509@gmail.com";
   const GITHUB = "https://github.com/Linmord";
@@ -103,7 +103,18 @@
       langLabel: "中文",
       docTitle: "AiTsuki · 爱月",
       brandAria: "AiTsuki 首页",
-      nav: { writing: "Writing", sky: "Sky", about: "About" },
+      nav: { writing: "Writing", friends: "Friends", sky: "Sky", about: "About" },
+      themeLight: "光",
+      themeDark: "暗",
+      friendsTitle: "友链与角落",
+      friendsSub: "喜欢的一些小站与社区，也欢迎把月光和链接交换给我。",
+      friendsCopied: "友链信息已复制",
+      personaTitleLight: "光之我",
+      personaTitleDark: "暗之我",
+      personaDescLight: "一面粉橘，像橘子汽水与午后的风——明亮、温热、愿意对世界微笑。",
+      personaDescDark: "一面黑蓝，像深夜终端里的月光——安静、清醒、在独处里发光。",
+      personaHintLight: "翻到暗之面看看 →",
+      personaHintDark: "← 回到光之面看看",
       quoteTitle: "点击换一句",
       kindEssay: "手札",
       kindProject: "项目",
@@ -127,7 +138,18 @@
       langLabel: "English",
       docTitle: "AiTsuki · Aiyue",
       brandAria: "AiTsuki home",
-      nav: { writing: "Writing", sky: "Sky", about: "About" },
+      nav: { writing: "Writing", friends: "Friends", sky: "Sky", about: "About" },
+      themeLight: "Light",
+      themeDark: "Dark",
+      friendsTitle: "Friends & Corners",
+      friendsSub: "Corners I love online — and friends I'd love to link with.",
+      friendsCopied: "Link info copied",
+      personaTitleLight: "The Light in Me",
+      personaTitleDark: "The Night in Me",
+      personaDescLight: "Peach and tangerine light — bright, warm, ready to smile at the world.",
+      personaDescDark: "Deep midnight blue — quiet, lucid, glowing softly in the dark.",
+      personaHintLight: "Meet my dark side →",
+      personaHintDark: "← Back to my light side",
       quoteTitle: "Click for another line",
       kindEssay: "Essay",
       kindProject: "Project",
@@ -151,7 +173,18 @@
       langLabel: "日本語",
       docTitle: "AiTsuki · 愛月",
       brandAria: "AiTsuki ホーム",
-      nav: { writing: "書くこと", sky: "空", about: "私について" },
+      nav: { writing: "書くこと", friends: "友達", sky: "空", about: "私について" },
+      themeLight: "光",
+      themeDark: "暗",
+      friendsTitle: "友達と居場所",
+      friendsSub: "好きな場所と、リンクを交換する仲間たち。",
+      friendsCopied: "リンク情報をコピーしました",
+      personaTitleLight: "光の私",
+      personaTitleDark: "影の私",
+      personaDescLight: "みかん色の光。明るくて、あたたかくて、世界に微笑む私。",
+      personaDescDark: "深夜の青。静かで、澄んでいて、暗闇の中でそっと光る私。",
+      personaHintLight: "暗の私へ →",
+      personaHintDark: "← 光の私へ",
       quoteTitle: "クリックで次の一句へ",
       kindEssay: "手札",
       kindProject: "作品",
@@ -420,6 +453,11 @@
   let homeEls = null;
   let writingEls = null;
   let aboutEls = null;
+  let friendsEls = null;
+  let friendsCopyBound = false;
+  let personaFlipBound = false;
+  let flowBurstBound = false;
+  const MY_LINK_INFO = "名称：AiTsuki · 爱月\n链接：https://linmod-home.pages.dev/\n简介：在代码与月光之间，一面粉橘，一面深蓝。";
   let flowItemsById = {};
   let viewEls = {};
   let navEls = [];
@@ -430,6 +468,120 @@
 
   function dict() {
     return I18N[state.lang] || I18N.zh;
+  }
+
+  function callFlow(method) {
+    try {
+      const api = window.FlowField;
+      if (!api || typeof api[method] !== "function") return;
+      const args = Array.prototype.slice.call(arguments, 1);
+      api[method].apply(api, args);
+    } catch (e) {}
+  }
+
+  function getHostname(url) {
+    try {
+      return new URL(String(url), location.href).hostname;
+    } catch (e) {
+      const m = String(url || "").match(/^[a-z]+:\/\/([^\/?#:]+)/i);
+      return m ? m[1] : String(url || "");
+    }
+  }
+
+  /* ============================================================
+     Friends · 友链
+     ============================================================ */
+
+  function initFriends() {
+    const grid = $("#friends-grid");
+    const title = $("#friends-title");
+    const sub = $("#friends-sub");
+    const copyBtn = $("#copy-my-link-btn");
+    friendsEls = { grid: grid, title: title, sub: sub, copyBtn: copyBtn };
+    if (copyBtn && !friendsCopyBound) {
+      friendsCopyBound = true;
+      copyBtn.addEventListener("click", function () {
+        copyToClipboard(MY_LINK_INFO).then(function () {
+          showToast(dict().friendsCopied);
+        });
+      });
+    }
+    renderFriends();
+  }
+
+  function renderFriends() {
+    const d = dict();
+    const grid = (friendsEls && friendsEls.grid) || $("#friends-grid");
+    const title = (friendsEls && friendsEls.title) || $("#friends-title");
+    const sub = (friendsEls && friendsEls.sub) || $("#friends-sub");
+    if (title) title.textContent = d.friendsTitle;
+    if (sub) sub.textContent = d.friendsSub;
+    if (!grid) return;
+    grid.textContent = "";
+    const list = Array.isArray(window.FRIENDS_DATA) ? window.FRIENDS_DATA : [];
+    for (let i = 0; i < list.length; i++) {
+      const item = list[i];
+      if (!item || typeof item !== "object") continue;
+      const name = item.name || "";
+      const url = item.url || "#";
+      const initial = item.initial || name.charAt(0) || "·";
+      const desc = item.desc || {};
+      const descText = desc[state.lang] || desc.zh || desc.en || "";
+      const card = createEl("a", "friend-card");
+      card.href = url;
+      card.target = "_blank";
+      card.rel = "noopener";
+
+      const avatar = createEl("div", "friend-avatar", initial);
+      avatar.style.background = item.color || "#f5c6a5";
+      avatar.style.color = "#3b2833";
+      card.appendChild(avatar);
+
+      const info = createEl("div", "friend-info");
+      info.appendChild(createEl("h3", "friend-name", name));
+      info.appendChild(createEl("p", "friend-desc", descText));
+      info.appendChild(createEl("span", "friend-host", getHostname(url)));
+      card.appendChild(info);
+
+      grid.appendChild(card);
+    }
+  }
+
+  /* ============================================================
+     Persona · 双面人格翻转徽章
+     ============================================================ */
+
+  function initPersona() {
+    const flipBtn = $("#persona-flip-btn");
+    if (flipBtn && !personaFlipBound) {
+      personaFlipBound = true;
+      flipBtn.addEventListener("click", function () {
+        applyTheme(state.theme === "night" ? "day" : "night", false);
+      });
+    }
+    updatePersonaCopy();
+  }
+
+  function updatePersonaCopy() {
+    const d = dict();
+    const night = state.theme === "night";
+    const titleEl = $("#persona-title");
+    const descEl = $("#persona-desc");
+    const hintEl = $("#persona-flip-hint");
+    if (titleEl) titleEl.textContent = night ? d.personaTitleDark : d.personaTitleLight;
+    if (descEl) descEl.textContent = night ? d.personaDescDark : d.personaDescLight;
+    if (hintEl) hintEl.textContent = night ? d.personaHintDark : d.personaHintLight;
+  }
+
+  function initFlowBurst() {
+    if (flowBurstBound) return;
+    flowBurstBound = true;
+    document.addEventListener("click", function (e) {
+      if (state.view !== "home" && state.view !== "sky") return;
+      const t = e.target;
+      if (t && typeof t.closest === "function" && t.closest("a, button, input, textarea, select, label")) return;
+      callFlow("burstAt", e.clientX, e.clientY);
+    });
   }
 
   /* ============================================================
@@ -549,7 +701,7 @@
   function drawBrandLogo() {
     const canvas = $("#brand-logo");
     if (!canvas) return;
-    const light = state.theme === "night" || document.body.classList.contains("in-sky-view");
+    const light = state.theme === 'night';
     drawPixelLogo(canvas, { color: light ? "#dce5e8" : "#2a3336", reveal: 1 });
   }
 
@@ -1171,40 +1323,7 @@
   }
 
   function initSky() {
-    /* 旧 Sky 已停用：绘制与交互交由外部模块 window.AiyukiSky（sky.js）接管 */
-    return;
-    const canvas = $("#orbit-canvas");
-    const view = $("#view-sky");
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-    sky.canvas = canvas;
-    sky.ctx = ctx;
-    sky.view = view;
-    sky.label = $("#sky-hover-label");
-    sky.palette = getSkyPalette(state.theme);
-    buildSkyDust();
-    buildSkyNodes();
-    sky.decor = DECOR_BALLS.slice();
-    resizeSky();
-    if (typeof ResizeObserver !== "undefined" && view) {
-      try {
-        sky.ro = new ResizeObserver(function () { resizeSky(); });
-        sky.ro.observe(view);
-      } catch (e) { sky.ro = null; }
-    }
-    window.addEventListener("resize", function () { resizeSky(); });
-    canvas.addEventListener("pointermove", onSkyPointerMove);
-    canvas.addEventListener("pointerdown", onSkyPointerDown);
-    canvas.addEventListener("pointerleave", onSkyPointerLeave);
-    canvas.addEventListener("pointercancel", onSkyPointerLeave);
-    canvas.addEventListener("click", onSkyClick);
-    updateSkyCopy();
-    sky.dirty = true;
-    if (state.view === "sky" && reducedMotion) {
-      drawSky();
-      sky.dirty = false;
-    }
+    /* 星盘绘制与文案全部交由外部模块 window.AiyukiSky（sky.js）接管，app.js 只调用 callAiyukiSky */
   }
 
   function buildSkyDust() {
@@ -1630,23 +1749,6 @@
     }
   }
 
-  function updateSkyCopy() {
-    const dateEl = $("#sky-date");
-    const descEl = $("#sky-desc");
-    const subEl = $("#sky-sub");
-    const d = dict();
-    const now = new Date();
-    const y = now.getFullYear();
-    const m = now.getMonth();
-    const day = now.getDate();
-    if (dateEl) {
-      if (state.lang === "en") dateEl.textContent = day + " " + MONTHS_EN[m];
-      else dateEl.textContent = (m + 1) + "月" + day + "日";
-    }
-    if (descEl) descEl.textContent = buildSkyDescription(now);
-    if (subEl) subEl.textContent = d.skySub;
-  }
-
   function buildSkyDescription(now) {
     const lang = state.lang;
     const y = now.getFullYear();
@@ -1921,6 +2023,8 @@
       buttons[i].setAttribute("aria-pressed", active ? "true" : "false");
     }
     drawBrandLogo();
+    callFlow("setMode", theme === "night" ? "dark" : "light");
+    updatePersonaCopy();
     if (state.view === "sky") callAiyukiSky("setTheme", state.theme);
     if (!initial) {
       if (reducedMotion && state.view === "home") snow.dirty = true;
@@ -1981,12 +2085,18 @@
       const v = navItems[i].dataset.view;
       if (d.nav && d.nav[v]) navItems[i].textContent = d.nav[v];
     }
+    const dayBtn = $('.theme-btn[data-theme="day"]');
+    if (dayBtn) dayBtn.textContent = d.themeLight;
+    const nightBtn = $('.theme-btn[data-theme="night"]');
+    if (nightBtn) nightBtn.textContent = d.themeDark;
     if (homeEls) renderQuote(state.quoteIndex, false);
     if (writingEls) {
       renderTopicBar();
       renderWriting({ preserveScroll: !(opts && opts.initial) });
     }
     if (aboutEls) renderAbout();
+    renderFriends();
+    updatePersonaCopy();
     const closeBtn = $("#reader-close");
     if (closeBtn) closeBtn.setAttribute("aria-label", d.close);
     if (state.view === "sky") callAiyukiSky("setLang", state.lang);
@@ -2044,6 +2154,7 @@
     const target = viewEls[view] || null;
     if (!target) {
       state.view = view;
+      callFlow("setPresence", (view === "home" || view === "sky") ? 1 : 0.18);
       return;
     }
     const wasActive = target.classList.contains("is-active") && state.view === view;
@@ -2081,6 +2192,8 @@
     state.view = view;
     document.body.classList.toggle("on-home", view === "home");
     document.body.classList.toggle("in-sky-view", view === "sky");
+    callFlow("setPresence", (view === "home" || view === "sky") ? 1 : 0.18);
+    if (view === "friends") renderFriends();
     if (view === "sky") callAiyukiSky("enter", state.lang, state.theme);
     else callAiyukiSky("leave");
     drawBrandLogo();
@@ -2197,12 +2310,15 @@
     safeInit("environment", initEnvironment);
     safeInit("home", initHome);
     safeInit("writing", initWriting);
+    safeInit("friends", initFriends);
     safeInit("sky", initSky);
     safeInit("about", initAbout);
     safeInit("snow", initSnow);
     safeInit("theme", initTheme);
+    safeInit("persona", initPersona);
     safeInit("language", initLanguage);
     safeInit("routing", initRouting);
+    safeInit("flowBurst", initFlowBurst);
     safeInit("boot", initBoot);
     safeInit("loop", startLoop);
   }

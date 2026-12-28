@@ -7,7 +7,9 @@
   <meta name="description" content="AiTsuki · 爱月的个人主页：手札、星空与关于。">
   <title>AiTsuki · 爱月</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="styles.css?v=elm4">
+  <link rel="preload" href="assets/fonts/LXGWWenKai-Subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/cormorant-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=personaFinal1">
 </head>
 <body data-theme="day" data-lang="zh" class="on-home is-booting">
   <div class="ambient-bg" aria-hidden="true"></div>
@@ -29,7 +31,8 @@
 
   <div class="stage">
     <div id="glass-panel" class="glass-panel">
-      <div id="home-bg" class="home-bg" aria-hidden="true"></div>
+      <canvas id="flow-canvas" aria-hidden="true"></canvas>
+      <div id="home-bg" class="home-bg" aria-hidden="true" style="display:none"></div>
       <canvas id="snow-canvas" aria-hidden="true"></canvas>
       <div class="grain-overlay" aria-hidden="true"></div>
 
@@ -39,6 +42,7 @@
         </a>
         <nav class="main-nav" aria-label="主导航">
           <a class="nav-item" data-view="writing" href="#writing">Writing</a>
+          <a class="nav-item" data-view="friends" href="#friends">Friends</a>
           <a class="nav-item" data-view="sky" href="#sky">Sky</a>
           <a class="nav-item" data-view="about" href="#about">About</a>
         </nav>
@@ -49,6 +53,15 @@
       </header>
 
       <section id="view-home" class="view view-home is-active" data-view-section="home">
+        <div class="persona-card glass-panel">
+          <div class="persona-eyebrow">LIGHT &amp; SHADOW · 光与暗两面</div>
+          <h2 id="persona-title" class="persona-title">光之我</h2>
+          <p id="persona-desc" class="persona-desc"></p>
+          <button id="persona-flip-btn" class="persona-flip-btn" type="button" aria-label="切换光之我与暗之我">
+            <span class="persona-badge-icon" aria-hidden="true">☀</span>
+            <span id="persona-flip-hint">翻到暗之面看看 →</span>
+          </button>
+        </div>
         <div id="home-quote-box" class="home-quote-box">
           <p id="home-quote" class="home-quote" title="点击换一句"></p>
           <div class="home-meta">
@@ -75,18 +88,31 @@
         </div>
       </section>
 
-      <section id="view-sky" class="view view-sky" data-view-section="sky">
-        <canvas id="sky-canvas"></canvas>
+            <section id="view-friends" class="view view-friends" data-view-section="friends">
+        <div class="friends-head">
+          <h2 id="friends-title" class="friends-title"></h2>
+          <p id="friends-sub" class="friends-sub"></p>
+        </div>
+        <div id="friends-grid" class="friends-grid"></div>
+        <div class="friend-apply glass-panel">
+          <div class="fa-text">
+            <h3>交换友链 · 把月光递给彼此</h3>
+            <p>如果你也想挂上你的小站，可以复制本站信息，或写封邮件把链接发给我。</p>
+          </div>
+          <div class="fa-actions">
+            <button id="copy-my-link-btn" type="button" class="fa-btn-primary">复制本站友链信息</button>
+            <a class="fa-btn-mail" href="mailto:w2638301509@gmail.com?subject=%E4%BA%A4%E6%8D%A2%E5%8F%8B%E9%93%BE%20%E2%80%93%20AiTsuki">发邮件给我 ↗</a>
+          </div>
+        </div>
+      </section>
+
+<section id="view-sky" class="view view-sky" data-view-section="sky">
+        <div id="star-words" class="star-words"></div>
         <div class="sky-copy">
-          <p id="sky-kicker" class="sky-kicker">LUNAR OBSERVATORY</p>
+          <p id="sky-kicker" class="sky-kicker"></p>
           <h2 id="sky-date"></h2>
           <p id="sky-desc"></p>
           <p id="sky-sub"></p>
-        </div>
-        <div class="sky-controls">
-          <span id="phase-label" class="phase-label">月相拨盘</span>
-          <input id="phase-range" type="range" min="0" max="100" step="0.2" value="50" aria-label="月相" />
-          <button id="phase-live-btn" type="button" class="phase-live-btn">今夜月亮</button>
         </div>
         <div id="sky-hover-label" class="sky-hover-label"></div>
       </section>
@@ -105,11 +131,9 @@
         <div class="bottom-right">
           <button id="lang-btn" class="lang-btn" type="button">中文</button>
           <span class="sep" aria-hidden="true">|</span>
-          <div class="theme-btns">
-            <button class="theme-btn" data-theme="dawn" type="button">dawn</button>
-            <button class="theme-btn active" data-theme="day" type="button">day</button>
-            <button class="theme-btn" data-theme="dusk" type="button">dusk</button>
-            <button class="theme-btn" data-theme="night" type="button">night</button>
+          <div class="theme-btns persona-theme-btns">
+            <button class="theme-btn active" data-theme="day" type="button">光</button>
+            <button class="theme-btn" data-theme="night" type="button">暗</button>
           </div>
         </div>
       </footer>
@@ -117,7 +141,10 @@
   </div>
 
   <div id="toast" class="toast" role="status"></div>
-  <script src="sky.js?v=elm4"></script>
-  <script src="app.js?v=elm4"></script>
+  <script src="vendor/three.min.js?v=1"></script>
+  <script src="friends.js?v=1"></script>
+  <script src="flow.js?v=1"></script>
+  <script src="sky.js?v=1"></script>
+  <script src="app.js?v=persona3"></script>
 </body>
 </html>
