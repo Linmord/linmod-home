@@ -3129,3 +3129,382 @@ body[data-theme="night"] .toast-bubble {
     transition-duration: 0.001ms !important;
   }
 }
+
+
+/* ==================== 画廊杂志感视觉层（沐阳梦幻彩虹插画主视觉） ==================== */
+:root {
+  --font-serif-editorial: "STZhongsong", "Songti SC", "STSong", "Noto Serif SC", "SimSun", serif;
+}
+
+body[data-theme="light"] {
+  background: #fbf9fd;
+  background-image: none;
+}
+body[data-theme="night"] {
+  background: radial-gradient(ellipse at 50% 0%, #1f1940 0%, #141129 55%, #100d21 100%);
+  background-attachment: fixed;
+}
+
+.glass-panel {
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid #ece7f1;
+  box-shadow: 0 14px 40px rgba(88, 76, 124, 0.05);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-radius: 20px;
+}
+body[data-theme="night"] .glass-panel {
+  background: rgba(32, 27, 58, 0.82);
+  border-color: rgba(255, 255, 255, 0.11);
+  box-shadow: 0 18px 48px rgba(5, 3, 18, 0.35);
+}
+
+/* 导航更轻更净 */
+#site-header .header-inner {
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(235, 228, 242, 0.95);
+  box-shadow: 0 8px 30px rgba(88, 76, 124, 0.07);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+body[data-theme="night"] #site-header .header-inner {
+  background: rgba(26, 22, 48, 0.85);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+.brand-name { font-weight: 600; letter-spacing: 0.5px; }
+
+/* ---------- 首屏：全幅画廊头图 + 左雾纱排字（不遮猫与月亮） ---------- */
+#hero.hero-section {
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  min-height: 100svh;
+  padding: 110px 0 70px;
+  display: flex;
+  align-items: center;
+  background-image: url("assets/illustrations/hero-moon-cat.jpg");
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  position: relative;
+  isolation: isolate;
+}
+#hero.hero-section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(251, 249, 254, 0.92) 0%,
+    rgba(251, 249, 254, 0.80) 20%,
+    rgba(251, 249, 254, 0.42) 31%,
+    rgba(251, 249, 254, 0) 43%
+  );
+}
+body[data-theme="night"] #hero.hero-section::before {
+  background:
+    linear-gradient(90deg, rgba(19, 15, 42, 0.88) 0%, rgba(19, 15, 42, 0.74) 22%, rgba(19, 15, 42, 0.30) 34%, rgba(19, 15, 42, 0.12) 48%, rgba(19, 15, 42, 0.38) 100%);
+}
+.hero-inner {
+  position: relative;
+  z-index: 2;
+  display: flex !important;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 24px !important;
+  margin-left: clamp(22px, 6vw, 104px);
+  width: min(400px, calc(100vw - 48px));
+}
+.hero-copy { width: 100%; max-width: 400px; }
+.hero-visual { width: 100%; max-width: 320px; }
+.clock-float { animation: none; }
+
+.hero-eyebrow {
+  font-size: 11px !important;
+  letter-spacing: 3px !important;
+  text-transform: uppercase;
+  color: #6c688d !important;
+  font-weight: 600;
+  margin-bottom: 14px !important;
+}
+.hero-title {
+  font-family: var(--font-serif-editorial);
+  font-weight: 600 !important;
+  background: none !important;
+  -webkit-text-fill-color: initial !important;
+  color: #353059 !important;
+  letter-spacing: 4px !important;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+.hero-title-cn {
+  font-family: var(--font-serif-editorial);
+  background: none !important;
+  -webkit-text-fill-color: initial !important;
+  color: #353059 !important;
+}
+.hero-title-en {
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(1.5rem, 2.6vw, 2.2rem) !important;
+  letter-spacing: 2px !important;
+  color: #7b74a0 !important;
+}
+body[data-theme="night"] .hero-title,
+body[data-theme="night"] .hero-title-cn { color: #fbf6ff !important; }
+body[data-theme="night"] .hero-title-en { color: #d5c8f5 !important; }
+body[data-theme="night"] .hero-eyebrow { color: #b9addb !important; }
+
+.hero-signature {
+  font-family: var(--font-serif-editorial);
+  font-size: 16.5px !important;
+  line-height: 1.9 !important;
+  color: #474166 !important;
+  letter-spacing: 0.8px;
+  margin: 16px 0 18px !important;
+}
+body[data-theme="night"] .hero-signature { color: #e4dcf7 !important; }
+
+.status-badge {
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  color: #524c72 !important;
+  box-shadow: none;
+  backdrop-filter: blur(8px);
+}
+body[data-theme="night"] .status-badge {
+  background: rgba(35, 28, 66, 0.7);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #eee7ff !important;
+}
+
+.hero-tag {
+  background: rgba(255, 255, 255, 0.72) !important;
+  border: 1px solid rgba(225, 216, 240, 0.85) !important;
+  color: #554d78 !important;
+  box-shadow: none !important;
+}
+body[data-theme="night"] .hero-tag {
+  background: rgba(35, 28, 66, 0.7) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  color: #e4dcf7 !important;
+}
+
+.btn-primary {
+  background: #46416b !important;
+  color: #ffffff !important;
+  box-shadow: 0 10px 24px rgba(70, 65, 107, 0.22) !important;
+  border-radius: 999px !important;
+}
+.btn-primary:hover { background: #353058 !important; }
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.78) !important;
+  color: #46416b !important;
+  border: 1px solid rgba(200, 190, 220, 0.7) !important;
+  box-shadow: none !important;
+}
+body[data-theme="night"] .btn-secondary {
+  background: rgba(35, 28, 66, 0.78) !important;
+  color: #f0e9ff !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+}
+.hero-footnote { color: #6e688c !important; font-size: 12.5px !important; }
+body[data-theme="night"] .hero-footnote { color: #c2b6e2 !important; }
+
+/* 时钟小卡变成画廊展签（隐藏多余大月亮 SVG，避免与画面真月亮重复） */
+.moon-clock {
+  background: rgba(255, 255, 255, 0.72) !important;
+  border: 1px solid rgba(255, 255, 255, 0.88) !important;
+  box-shadow: 0 10px 30px rgba(90, 80, 130, 0.06) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+  padding: 16px 20px !important;
+  border-radius: 16px !important;
+  text-align: left !important;
+}
+.moon-clock .clock-moon,
+.moon-clock .clock-star,
+.moon-clock .clock-divider { display: none !important; }
+.moon-clock .clock-top { justify-content: flex-start; margin-bottom: 6px !important; }
+.moon-clock .clock-chip {
+  background: none !important; border: none !important; padding: 0 !important;
+  font-size: 10.5px !important; letter-spacing: 2px !important; color: #8b83ab !important;
+}
+#clock-time {
+  font-family: Georgia, serif !important;
+  font-size: 1.7rem !important;
+  font-weight: 500 !important;
+  letter-spacing: 1px !important;
+  color: #3d3760 !important;
+  background: none !important; -webkit-text-fill-color: initial !important;
+}
+body[data-theme="night"] #clock-time { color: #f5eeff !important; }
+body[data-theme="night"] .moon-clock {
+  background: rgba(35, 28, 66, 0.72) !important;
+  border-color: rgba(255, 255, 255, 0.15) !important;
+}
+#clock-date { font-size: 12px !important; color: #7a7398 !important; }
+#hero-greeting { font-size: 12.5px !important; color: #5e5680 !important; }
+
+/* ---------- 下方板块：干净画廊纸白底 + 衬线标题 ---------- */
+.section { padding: 96px 0 40px; }
+.section-kicker {
+  font-size: 11.5px !important;
+  letter-spacing: 3px !important;
+  text-transform: uppercase;
+  color: #9b8bb4 !important;
+  font-weight: 600;
+}
+.section-kicker::before { background: #b7a8cd !important; height: 1px !important; }
+.section-heading h2 {
+  font-family: var(--font-serif-editorial);
+  color: #332e50 !important;
+  font-weight: 600 !important;
+  letter-spacing: 1.5px;
+}
+.heading-accent {
+  font-family: Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  background: none !important;
+  -webkit-text-fill-color: initial !important;
+  color: #9b90b8 !important;
+  font-size: 0.62em !important;
+}
+body[data-theme="night"] .section-heading h2 { color: #f5eeff !important; }
+.section-sub { color: #7c7594 !important; }
+body[data-theme="night"] .section-sub { color: #c6bce2 !important; }
+
+/* 头像换成主画猫咪照片 */
+.cat-avatar {
+  background: #fff !important;
+  padding: 5px !important;
+  border: 1px solid #e7dff0 !important;
+  box-shadow: 0 10px 26px rgba(120, 100, 160, 0.14) !important;
+  width: 132px !important;
+  height: 132px !important;
+  overflow: hidden;
+}
+.cat-avatar svg { display: none !important; }
+.cat-avatar-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+/* 标签与筛选按钮克制配色（覆盖粉紫强渐变） */
+.skill-chip, .skill-tab, .filter-btn {
+  background: rgba(255, 255, 255, 0.85) !important;
+  color: #554e78 !important;
+  border: 1px solid #e9e2f1 !important;
+  box-shadow: none !important;
+}
+.skill-chip.active, .skill-tab.active, .filter-btn.active {
+  background: #46416b !important;
+  color: #ffffff !important;
+  border-color: #46416b !important;
+}
+body[data-theme="night"] .skill-chip,
+body[data-theme="night"] .skill-tab,
+body[data-theme="night"] .filter-btn {
+  background: rgba(40, 33, 70, 0.8) !important;
+  color: #e3daf8 !important;
+  border-color: rgba(255,255,255,0.14) !important;
+}
+body[data-theme="night"] .skill-chip.active,
+body[data-theme="night"] .skill-tab.active,
+body[data-theme="night"] .filter-btn.active {
+  background: #d8b6ff !important;
+  color: #231b42 !important;
+  border-color: #d8b6ff !important;
+}
+
+.project-card {
+  border-radius: 20px !important;
+}
+.star-badge {
+  background: #fff6e3 !important;
+  color: #a67c2e !important;
+  border-color: #f3e2bb !important;
+}
+
+@media (max-width: 768px) {
+  #hero.hero-section {
+    min-height: 100svh;
+    align-items: flex-start;
+    padding-top: 96px;
+    background-position: 58% center;
+  }
+  #hero.hero-section::before {
+    background: linear-gradient(180deg, rgba(251, 249, 254, 0.92) 0%, rgba(251, 249, 254, 0.78) 34%, rgba(251, 249, 254, 0.05) 62%, rgba(251, 249, 254, 0) 78%) !important;
+  }
+  body[data-theme="night"] #hero.hero-section::before {
+    background: linear-gradient(180deg, rgba(19, 15, 42, 0.92) 0%, rgba(19, 15, 42, 0.72) 32%, rgba(19, 15, 42, 0.08) 60%, rgba(19, 15, 42, 0) 78%) !important;
+  }
+  .hero-inner { margin: 0 auto; width: calc(100% - 40px); max-width: 420px; }
+  .moon-clock { max-width: 280px; }
+  .section { padding: 68px 0 24px; }
+}
+
+
+/* ---- 细节修正：英文副标纯色、夜间时钟文字可读、手机端插画完整不遮挡 ---- */
+.hero-title-en {
+  background: none !important;
+  -webkit-text-fill-color: #7b74a0 !important;
+  color: #7b74a0 !important;
+}
+body[data-theme="night"] .hero-title-en {
+  -webkit-text-fill-color: #d5c8f5 !important;
+  color: #d5c8f5 !important;
+}
+body[data-theme="night"] #hero-greeting { color: #e0d6f7 !important; }
+body[data-theme="night"] #clock-date { color: #c5b9e5 !important; }
+
+#song-twinkle, #fortune-draw, #note-add, #msg-mailto {
+  background: #46416b !important;
+  color: #ffffff !important;
+  border-color: #46416b !important;
+  box-shadow: none !important;
+}
+#piano-stop, #sound-toggle, #piano-stop, #note-reset, #msg-copy {
+  background: #f5f2fa !important;
+  color: #46416b !important;
+  border-color: #e6dff0 !important;
+}
+body[data-theme="night"] #piano-stop,
+body[data-theme="night"] #sound-toggle,
+body[data-theme="night"] #note-reset,
+body[data-theme="night"] #msg-copy {
+  background: rgba(45, 38, 76, 0.9) !important;
+  color: #eee6ff !important;
+  border-color: rgba(255,255,255,0.16) !important;
+}
+
+@media (max-width: 768px) {
+  #hero.hero-section {
+    min-height: 850px !important;
+    padding: 92px 0 0 !important;
+    align-items: flex-start !important;
+    background-size: 118% auto !important;
+    background-position: center bottom !important;
+    background-color: #fbf9fd !important;
+  }
+  #hero.hero-section::before {
+    background: linear-gradient(180deg, #fbf9fd 0%, #fbf9fd 52%, rgba(251, 249, 253, 0.85) 58%, rgba(251, 249, 253, 0) 68%) !important;
+  }
+  body[data-theme="night"] #hero.hero-section {
+    background-color: #15112c !important;
+  }
+  body[data-theme="night"] #hero.hero-section::before {
+    background: linear-gradient(180deg, #15112c 0%, #15112c 52%, rgba(21, 17, 44, 0.85) 58%, rgba(21, 17, 44, 0) 68%) !important;
+  }
+  .hero-inner { margin: 0 auto !important; width: calc(100% - 44px) !important; max-width: 400px !important; gap: 14px !important; }
+  .hero-visual { display: none !important; }
+  .hero-signature { margin: 10px 0 12px !important; font-size: 15px !important; }
+}

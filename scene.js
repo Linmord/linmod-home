@@ -182,7 +182,7 @@
     '  vec3 nightBase = vec3(0.0103, 0.0052, 0.0331);',
     '  col = mix(col, nightBase, uNight * 0.15);',
     '  col += uColorA * uNight * 0.18;',
-    '  float alpha = (0.62 + uNight * 0.22) * edge;',
+    '  float alpha = (0.14 + uNight * 0.50) * edge;',
     '  gl_FragColor = vec4(col, alpha);',
     '#include <colorspace_fragment>',
     '}'
