@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="爱月 Aiyue 的个人小站：在代码与月光之间，把日子过得漂亮一点。" />
+  <meta name="theme-color" content="#fff7fb" />
+  <title>爱月 Aiyue · 在代码与月光之间</title>
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-theme="light" data-palette="0">
+  <!-- 全屏极光画布 -->
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+  <!-- 顶部阅读进度 -->
+  <div id="scroll-progress" aria-hidden="true"></div>
+
+  <div class="page-shell">
+    <!-- ==================== 导航 ==================== -->
+    <header id="site-header">
+      <div class="header-inner">
+        <a class="brand" href="#hero" aria-label="爱月 Aiyue 首页">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" focusable="false">
+              <path d="M20.2 14.6A8.4 8.4 0 0 1 9.4 3.8 8.5 8.5 0 1 0 20.2 14.6Z" fill="currentColor" />
+              <path d="M17.4 4.9l.7 1.7 1.7.7-1.7.7-.7 1.7-.7-1.7-1.7-.7 1.7-.7.7-1.7Z" fill="currentColor" opacity=".85" />
+            </svg>
+          </span>
+          <span class="brand-name">爱月 <span class="brand-spark">✦</span> Aiyue</span>
+        </a>
+
+        <nav id="nav-links" aria-label="主导航">
+          <a class="nav-link active" href="#hero">首页</a>
+          <a class="nav-link" href="#about">关于</a>
+          <a class="nav-link" href="#skills">技能栈</a>
+          <a class="nav-link" href="#projects">项目作品</a>
+          <a class="nav-link" href="#playground">月光乐园</a>
+          <a class="nav-link" href="#contact">联系我</a>
+        </nav>
+
+        <div class="header-controls">
+          <button id="palette-toggle" class="ctrl-btn" type="button" title="循环切换极光色盘">换色</button>
+          <div id="palette-dots" role="group" aria-label="极光色盘">
+            <button class="palette-dot active" data-palette="0" type="button" aria-label="粉紫极光" title="粉紫极光"></button>
+            <button class="palette-dot" data-palette="1" type="button" aria-label="薄荷极光" title="薄荷极光"></button>
+            <button class="palette-dot" data-palette="2" type="button" aria-label="蜜桃落日" title="蜜桃落日"></button>
+            <button class="palette-dot" data-palette="3" type="button" aria-label="薰衣草星夜" title="薰衣草星夜"></button>
+          </div>
+          <button id="theme-toggle" class="ctrl-btn" type="button" title="切换日间 / 月夜主题">☾ 极光之夜</button>
+          <button id="motion-toggle" class="ctrl-btn" type="button" title="暂停或恢复背景动画">暂停动画</button>
+        </div>
+
+        <button id="nav-toggle" class="nav-toggle" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="nav-links">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <!-- ==================== ① Hero ==================== -->
+      <section id="hero" class="section hero-section">
+        <div class="hero-inner">
+          <div class="hero-copy">
+            <div class="status-badge">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span>麻了，但还在写代码</span>
+            </div>
+
+            <p class="hero-eyebrow">Moonlight · Code · Little Things</p>
+
+            <h1 class="hero-title">
+              <span class="hero-title-cn">爱月</span>
+              <span class="hero-title-en">Aiyue</span>
+            </h1>
+
+            <p class="hero-signature">在代码与月光之间，把日子过得漂亮一点。</p>
+
+            <div class="hero-tags" aria-label="兴趣标签">
+              <span class="hero-tag">Code</span>
+              <span class="hero-tag">Linux</span>
+              <span class="hero-tag">AI</span>
+              <span class="hero-tag">Cats &amp; Tea</span>
+            </div>
+
+            <div class="hero-actions">
+              <a class="btn-primary" href="#projects">看看我的项目 ↓</a>
+              <button id="go-piano-btn" class="btn-secondary" type="button">弹一曲月光 ♪</button>
+            </div>
+
+            <p class="hero-footnote">
+              <span aria-hidden="true">✦</span>
+              一个喜欢把系统、网络与小工具都收拾得漂漂亮亮的普通人
+            </p>
+          </div>
+
+          <div class="hero-visual">
+            <div class="clock-float">
+              <aside class="moon-clock glass-panel tilt-card" aria-label="月光时钟">
+                <span class="clock-star star-a" aria-hidden="true">✦</span>
+                <span class="clock-star star-b" aria-hidden="true">✦</span>
+                <span class="clock-star star-c" aria-hidden="true">·</span>
+                <span class="clock-star star-d" aria-hidden="true">✦</span>
+
+                <div class="clock-top">
+                  <span class="clock-chip">✦ Moonlight Clock</span>
+                  <div class="clock-moon" aria-hidden="true">
+                    <svg viewBox="0 0 140 140" fill="none" focusable="false">
+                      <defs>
+                        <radialGradient id="moonBodyGrad" cx="36%" cy="28%" r="82%">
+                          <stop offset="0" stop-color="#fffef5" />
+                          <stop offset=".52" stop-color="#ffeca9" />
+                          <stop offset="1" stop-color="#ffc5df" />
+                        </radialGradient>
+                        <radialGradient id="moonHaloGrad" cx="50%" cy="50%" r="50%">
+                          <stop offset=".55" stop-color="#fff3c4" stop-opacity=".42" />
+                          <stop offset="1" stop-color="#ffd6ec" stop-opacity="0" />
+                        </radialGradient>
+                      </defs>
+                      <circle cx="70" cy="70" r="66" fill="url(#moonHaloGrad)" />
+                      <circle cx="70" cy="70" r="52" fill="url(#moonBodyGrad)" />
+                      <circle cx="70" cy="70" r="52" stroke="rgba(255,255,255,.8)" stroke-width="1.6" />
+                      <circle cx="50" cy="44" r="5" fill="#fff" opacity=".5" />
+                      <circle cx="96" cy="42" r="3.2" fill="#fff" opacity=".45" />
+                      <circle cx="92" cy="94" r="4" fill="#fff" opacity=".3" />
+                      <ellipse cx="44" cy="76" rx="9" ry="5.4" fill="#ff9ec4" opacity=".48" />
+                      <ellipse cx="96" cy="76" rx="9" ry="5.4" fill="#ff9ec4" opacity=".48" />
+                      <path d="M48 65c4 5.2 10 5.2 14 0" stroke="#76538e" stroke-width="3.2" stroke-linecap="round" />
+                      <path d="M78 65c4 5.2 10 5.2 14 0" stroke="#76538e" stroke-width="3.2" stroke-linecap="round" />
+                      <path d="M62 80c3 5 13 5 16 0" stroke="#76538e" stroke-width="3" stroke-linecap="round" />
+                      <path d="M111 18l2.6 6.2 6.2 2.6-6.2 2.6-2.6 6.2-2.6-6.2-6.2-2.6 6.2-2.6 2.6-6.2Z" fill="#fff4b8" />
+                      <path d="M22 26l1.8 4.3 4.3 1.8-4.3 1.8-1.8 4.3-1.8-4.3-4.3-1.8 4.3-1.8 1.8-4.3Z" fill="#ffd0e6" />
+                    </svg>
+                  </div>
+                </div>
+
+                <div id="clock-time">00:00:00</div>
+                <div id="clock-date"></div>
+                <div class="clock-rule" aria-hidden="true"></div>
+                <div id="hero-greeting"></div>
+
+                <div class="clock-foot" aria-hidden="true">
+                  <span>✦</span>
+                  <span>把今夜调成温柔的粉紫色</span>
+                  <span>✦</span>
+                </div>
+              </aside>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== ② 关于我 ==================== -->
+      <section id="about" class="section">
+        <div class="section-heading">
+          <span class="section-kicker">01 · About</span>
+          <h2>关于我 <span class="heading-accent">About Aiyue</span></h2>
+          <p class="section-sub">一半是终端里的理性与秩序，一半是月光、猫猫和茶。很高兴在这里遇见你。</p>
+        </div>
+
+        <div class="about-grid">
+          <aside class="about-card glass-panel tilt-card">
+            <div class="cat-avatar" aria-hidden="true">
+              <svg viewBox="0 0 140 140" fill="none" focusable="false">
+                <defs>
+                  <linearGradient id="catFurGrad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#fffdf9" />
+                    <stop offset=".58" stop-color="#ffe6f1" />
+                    <stop offset="1" stop-color="#e8d7ff" />
+                  </linearGradient>
+                  <linearGradient id="catEarGrad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#ffb7d5" />
+                    <stop offset="1" stop-color="#c7a6ff" />
+                  </linearGradient>
+                  <linearGradient id="catMoonGrad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#fff1a8" />
+                    <stop offset="1" stop-color="#ffb8dc" />
+                  </linearGradient>
+                </defs>
+                <circle cx="70" cy="70" r="64" fill="rgba(255,255,255,.32)" />
+                <circle cx="70" cy="70" r="64" stroke="rgba(255,255,255,.7)" stroke-width="1.4" stroke-dasharray="3 6" />
+                <!-- 猫耳 -->
+                <path d="M42 55 32 25c-.8-3.2 1.8-4.8 4.6-3.2L63 37Z" fill="url(#catFurGrad)" stroke="#d8b9e8" stroke-width="2" stroke-linejoin="round" />
+                <path d="M98 55 108 25c.8-3.2-1.8-4.8-4.6-3.2L77 37Z" fill="url(#catFurGrad)" stroke="#d8b9e8" stroke-width="2" stroke-linejoin="round" />
+                <path d="M42 46 36.5 30.5 53 39.5Z" fill="url(#catEarGrad)" opacity=".85" />
+                <path d="M98 46 103.5 30.5 87 39.5Z" fill="url(#catEarGrad)" opacity=".85" />
+                <!-- 猫爪 -->
+                <ellipse cx="46" cy="108" rx="15" ry="9.5" fill="url(#catFurGrad)" stroke="#d8b9e8" stroke-width="2" />
+                <ellipse cx="94" cy="108" rx="15" ry="9.5" fill="url(#catFurGrad)" stroke="#d8b9e8" stroke-width="2" />
+                <path d="M42 108v4M46 107v5M50 108v4M90 108v4M94 107v5M98 108v4" stroke="#e2a9cb" stroke-width="1.8" stroke-linecap="round" />
+                <!-- 猫脸 -->
+                <ellipse cx="70" cy="74" rx="41" ry="36" fill="url(#catFurGrad)" stroke="#d8b9e8" stroke-width="2" />
+                <ellipse cx="44" cy="84" rx="8.5" ry="4.8" fill="#ff9ec4" opacity=".5" />
+                <ellipse cx="96" cy="84" rx="8.5" ry="4.8" fill="#ff9ec4" opacity=".5" />
+                <path d="M50 71c4 6 10 6 14 0" stroke="#6d4c86" stroke-width="3.2" stroke-linecap="round" />
+                <path d="M76 71c4 6 10 6 14 0" stroke="#6d4c86" stroke-width="3.2" stroke-linecap="round" />
+                <path d="M67.4 80.4h5.2L70 83.6Z" fill="#ef8fbb" />
+                <path d="M70 83.6c-2.6 4.4-6.6 4.2-8.4 1.2M70 83.6c2.6 4.4 6.6 4.2 8.4 1.2" stroke="#a06a9c" stroke-width="2.1" stroke-linecap="round" />
+                <path d="M31 78.5 42 81M31 87l11.4-1.2M109 78.5 98 81M109 87l-11.4-1.2" stroke="#d3aede" stroke-width="1.7" stroke-linecap="round" />
+                <!-- 额头小月亮与星星 -->
+                <path d="M70 43.5a8.2 8.2 0 1 0 6.2 12.4 6.6 6.6 0 0 1-6.2-12.4Z" fill="url(#catMoonGrad)" stroke="#fff" stroke-width="1.2" />
+                <path d="M89 41.5l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5 1.5-3.5Z" fill="#ffd36e" />
+                <path d="M30 57l1.2 2.8 2.8 1.2-2.8 1.2-1.2 2.8-1.2-2.8-2.8-1.2 2.8-1.2 1.2-2.8Z" fill="#ffd36e" opacity=".9" />
+              </svg>
+            </div>
+
+            <h3>爱月 Aiyue</h3>
+            <p class="about-handle">GitHub @Linmord · Blog linmod.de</p>
+            <p class="about-loc">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                <path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+                <circle cx="12" cy="10" r="2.4" fill="currentColor" />
+              </svg>
+              <span>Xiamen &amp; Shenzhen</span>
+            </p>
+
+            <div class="about-chips" aria-label="个人关键词">
+              <span class="about-chip">Linux 运维</span>
+              <span class="about-chip">猫派</span>
+              <span class="about-chip">茶党</span>
+            </div>
+          </aside>
+
+          <div class="about-story glass-panel">
+            <p class="about-lead">你好，我是爱月。白天在终端和配置文件里打转，晚上把灵感写成一个个小工具。比起宏大叙事，我更喜欢把眼前这一小块系统调顺、把一个小问题修好之后那种踏实的感觉。</p>
+            <p>我迷恋 <span class="hl">Linux 的秩序感</span>，也享受折腾网络、域名与自托管的乐趣：从一台小 VPS 到家里的设备，能让它们乖乖协作，本身就是很浪漫的事。需要的时候，我会写点 Python、JavaScript 或 Go，把重复的步骤变成一条命令。</p>
+            <p>不敲代码的时候，大概率在<span class="hl">撸猫、泡茶</span>，或者对着好看的界面发呆。这个站点也是一次小小的实验：用代码、月光和一点少女心，把「技术」做得柔软一点。</p>
+
+            <div class="about-quote">
+              <span class="quote-mark" aria-hidden="true">“</span>
+              <p>把复杂留给自己，把轻盈留给屏幕前的人。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-tile glass-panel">
+            <div class="stat-value"><span class="stat-num" data-count="24">0</span></div>
+            <span class="stat-label">公开仓库</span>
+            <span class="stat-unit">Public repositories</span>
+          </div>
+          <div class="stat-tile glass-panel">
+            <div class="stat-value"><span class="stat-num" data-count="50">0</span><span class="stat-suffix">+</span></div>
+            <span class="stat-label">最高项目星数</span>
+            <span class="stat-unit">GitHub stars</span>
+          </div>
+          <div class="stat-tile glass-panel">
+            <div class="stat-value"><span class="stat-num" data-count="2">0</span></div>
+            <span class="stat-label">精通的系统</span>
+            <span class="stat-unit">Linux / Windows</span>
+          </div>
+          <div class="stat-tile glass-panel">
+            <div class="stat-value"><span class="stat-num" data-count="100">0</span><span class="stat-suffix">%</span></div>
+            <span class="stat-label">猫猫与月光含量</span>
+            <span class="stat-unit">Cats &amp; moonlight</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== ③ 技能栈 ==================== -->
+      <section id="skills" class="section">
+        <div class="section-heading">
+          <span class="section-kicker">02 · Skills</span>
+          <h2>技能栈 <span class="heading-accent">Toolbox</span></h2>
+          <p class="section-sub">不是一张冷冰冰的清单，而是我这些年顺手又喜欢的工具与折腾方向。</p>
+        </div>
+
+        <div id="skill-tabs" role="tablist" aria-label="技能分类">
+          <button class="skill-tab active" data-cat="sys" type="button" role="tab" aria-selected="true">系统与运维</button>
+          <button class="skill-tab" data-cat="net" type="button" role="tab" aria-selected="false">网络与排查</button>
+          <button class="skill-tab" data-cat="dev" type="button" role="tab" aria-selected="false">开发与小工具</button>
+          <button class="skill-tab" data-cat="hobby" type="button" role="tab" aria-selected="false">折腾与兴趣</button>
+        </div>
+
+        <div id="skill-chips" aria-live="polite"></div>
+        <div id="skill-detail" class="glass-panel"></div>
+      </section>
+
+      <!-- ==================== ④ 项目作品 ==================== -->
+      <section id="projects" class="section">
+        <div class="section-heading">
+          <span class="section-kicker">03 · Projects</span>
+          <h2>项目作品 <span class="heading-accent">Selected Works</span></h2>
+          <p class="section-sub">一些为了解决生活里的小麻烦而写的作品，点开「源码」就能看到它们本来的样子。</p>
+        </div>
+
+        <div id="project-filters" role="group" aria-label="按语言筛选项目">
+          <button class="filter-btn active" data-filter="all" type="button">全部</button>
+          <button class="filter-btn" data-filter="JavaScript" type="button">JavaScript</button>
+          <button class="filter-btn" data-filter="TypeScript" type="button">TypeScript</button>
+          <button class="filter-btn" data-filter="Go" type="button">Go</button>
+          <button class="filter-btn" data-filter="Dart" type="button">Dart</button>
+        </div>
+
+        <div id="project-grid"></div>
+      </section>
+
+      <!-- ==================== ⑤ 月光乐园 ==================== -->
+      <section id="playground" class="section">
+        <div class="section-heading">
+          <span class="section-kicker">04 · Playground</span>
+          <h2>月光乐园 <span class="heading-accent">Moonlit Playground</span></h2>
+          <p class="section-sub">写累了就来这里坐一会儿：弹一段旋律、抽一张小签，再留一句只有今晚知道的话。</p>
+        </div>
+
+        <div class="playground-grid">
+          <!-- 子卡 A：钢琴 -->
+          <div id="piano" class="glass-panel playground-card piano-card">
+            <div class="card-head">
+              <div class="card-head-title">
+                <span class="card-kicker">Music Box</span>
+                <h3 class="card-title">月光八音盒</h3>
+              </div>
+              <p class="card-hint">支持鼠标点击或键盘 <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>G</kbd> <kbd>H</kbd> <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd></p>
+            </div>
+
+            <div id="piano-keys" aria-label="钢琴键盘"></div>
+
+            <div class="piano-controls">
+              <button id="song-twinkle" class="soft-btn soft-btn-primary" type="button">演奏《小星星》</button>
+              <button id="song-canon" class="soft-btn" type="button">演奏《卡农》片段</button>
+              <button id="piano-stop" class="soft-btn" type="button">停止</button>
+              <button id="sound-toggle" class="soft-btn" type="button">声音：开</button>
+            </div>
+          </div>
+
+          <!-- 子卡 B：今日小签 -->
+          <div id="fortune" class="glass-panel playground-card fortune-panel">
+            <div class="card-head">
+              <div class="card-head-title">
+                <span class="card-kicker">Daily Fortune</span>
+                <h3 class="card-title">今日小签</h3>
+              </div>
+              <p class="card-hint">轻轻一抽，收下今天的月光提示</p>
+            </div>
+
+            <div id="fortune-card">
+              <div class="card-face card-front">
+                <div class="card-pattern" aria-hidden="true"></div>
+                <div class="card-sigil" aria-hidden="true">
+                  <svg viewBox="0 0 100 100" fill="none" focusable="false">
+                    <defs>
+                      <linearGradient id="sigilMoonGrad" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0" stop-color="#fff3b8" />
+                        <stop offset=".55" stop-color="#ffb3d9" />
+                        <stop offset="1" stop-color="#b99cff" />
+                      </linearGradient>
+                    </defs>
+                    <circle cx="50" cy="50" r="43" stroke="currentColor" stroke-opacity=".28" stroke-width="1.2" stroke-dasharray="3 5" />
+                    <path d="M62 18a36 36 0 1 0 20 58 29 29 0 0 1-20-58Z" fill="url(#sigilMoonGrad)" />
+                    <path d="M74 24l2.2 5.2 5.2 2.2-5.2 2.2-2.2 5.2-2.2-5.2-5.2-2.2 5.2-2.2 2.2-5.2Z" fill="#ffe28a" />
+                    <circle cx="79" cy="52" r="2.2" fill="currentColor" opacity=".45" />
+                    <circle cx="30" cy="72" r="1.8" fill="currentColor" opacity=".35" />
+                  </svg>
+                </div>
+                <p class="card-front-title">Moonlit Fortune</p>
+                <p class="card-front-tip">点击下方抽取今日运势</p>
+              </div>
+
+              <div class="card-face card-back">
+                <div class="card-back-glow" aria-hidden="true"></div>
+                <div id="fortune-rarity"></div>
+                <div id="fortune-icon"></div>
+                <p id="fortune-text"></p>
+              </div>
+            </div>
+
+            <div class="fortune-actions">
+              <button id="fortune-draw" class="btn-primary btn-draw" type="button">抽一张今日小签 ✦</button>
+              <span id="fortune-count">已抽 0 次</span>
+            </div>
+          </div>
+
+          <!-- 子卡 C：星光便利贴 -->
+          <div id="notes" class="glass-panel playground-card notes-panel">
+            <div class="card-head">
+              <div class="card-head-title">
+                <span class="card-kicker">Sticky Notes</span>
+                <h3 class="card-title">星光便利贴</h3>
+              </div>
+              <p class="card-hint">写一句话贴上去，刷新也会保留哦</p>
+            </div>
+
+            <div class="note-input-row">
+              <label class="sr-only" for="note-input">写一张便签</label>
+              <input id="note-input" type="text" maxlength="60" placeholder="写点什么贴在这里..." autocomplete="off" />
+              <button id="note-add" type="button">贴上去</button>
+            </div>
+
+            <div id="notes-board"></div>
+
+            <div class="notes-footer">
+              <button id="note-reset" type="button">恢复默认便签</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== ⑥ 联系我 ==================== -->
+      <section id="contact" class="section">
+        <div class="section-heading">
+          <span class="section-kicker">05 · Contact</span>
+          <h2>联系我 <span class="heading-accent">Say Hello</span></h2>
+          <p class="section-sub">想聊技术、交换猫猫照片，或者只是想说一声晚安，都可以找到我。</p>
+        </div>
+
+        <div class="contact-grid">
+          <div class="contact-links">
+            <a class="social-card glass-panel" href="https://github.com/Linmord" target="_blank" rel="noopener">
+              <span class="social-icon" aria-hidden="true">
+                <svg viewBox="0 0 16 16" fill="currentColor" focusable="false">
+                  <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8Z" />
+                </svg>
+              </span>
+              <span class="social-info">
+                <strong>GitHub</strong>
+                <span>@Linmord</span>
+              </span>
+              <span class="social-arrow" aria-hidden="true">↗</span>
+            </a>
+
+            <a class="social-card glass-panel" href="https://x.com/AiTsukixiaolin" target="_blank" rel="noopener">
+              <span class="social-icon social-icon-x" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="currentColor" focusable="false">
+                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231 5.451-6.231Zm-1.161 17.52h1.833L7.084 4.126H5.117l11.966 15.644Z" />
+                </svg>
+              </span>
+              <span class="social-info">
+                <strong>X / Twitter</strong>
+                <span>x.com/AiTsukixiaolin</span>
+              </span>
+              <span class="social-arrow" aria-hidden="true">↗</span>
+            </a>
+
+            <div class="social-card email-card glass-panel">
+              <span class="social-icon social-icon-mail" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                  <rect x="3" y="5" width="18" height="14" rx="3.2" />
+                  <path d="m3.8 7.4 8.2 5.8 8.2-5.8" />
+                </svg>
+              </span>
+              <a class="social-info" href="mailto:w2638301509@gmail.com">
+                <strong>Email</strong>
+                <span>w2638301509@gmail.com</span>
+              </a>
+              <button id="copy-email-btn" type="button">复制</button>
+            </div>
+          </div>
+
+          <div class="contact-form glass-panel">
+            <h3>写张小纸条</h3>
+            <p class="form-note">不用登录，也不用等待发送。写完后可以一键生成邮件草稿，或把留言内容复制走。</p>
+
+            <label class="sr-only" for="msg-name">你的称呼</label>
+            <input id="msg-name" type="text" maxlength="30" placeholder="你的称呼（选填）" autocomplete="name" />
+
+            <label class="sr-only" for="msg-text">想对爱月说的话</label>
+            <textarea id="msg-text" rows="4" maxlength="200" placeholder="想对爱月说什么？（纯本地生成邮件草稿，不会上传到任何服务器）"></textarea>
+
+            <div class="msg-meta">
+              <div id="msg-count">0/200</div>
+            </div>
+
+            <div class="msg-actions">
+              <button id="msg-mailto" type="button">生成邮件草稿 ✉</button>
+              <button id="msg-copy" type="button">复制留言内容</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== 页脚 ==================== -->
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <p>© 2026 爱月 Aiyue · 用月光、代码与 Three.js 织成</p>
+        <button id="back-top" type="button">回到顶部 ↑</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Toast 提示 -->
+  <div id="toast" role="status" aria-live="polite">
+    <div class="toast-bubble"></div>
+  </div>
+
+  <script src="../vendor/three.min.js"></script>
+  <script src="scene.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
