@@ -246,7 +246,7 @@
       topics: ["code", "moon"],
       date: "2026-12-12",
       sortDate: "2026.12.12",
-      stars: 50,
+      stars: 52,
       url: "https://github.com/Linmord/ypm-plugin-lingaiyuelx",
       quote: {
         zh: "把散落各处的歌单，重新缝回同一个播放器。",

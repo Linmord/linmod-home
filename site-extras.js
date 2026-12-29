@@ -14,7 +14,38 @@
   var CACHE_KEY = 'aiyuki-gh-stars-v1';
   var starData = {};
 
+  var REPO_BY_INDEX = [
+    'Linmord/ypm-plugin-lingaiyuelx',
+    'Linmord/teleai-maas-magpie-plugin',
+    'Linmord/fanqie-desktop-enhanced'
+  ];
+  function syncWritingTags() {
+    // Project entries in writing list carry w-entry-tag containing '★' - match by their repo name or order among project cards
+    var projCards = Array.prototype.slice.call(document.querySelectorAll('#writing-stream .w-entry[data-kind="project"]'));
+    if (!projCards.length) {
+      projCards = Array.prototype.slice.call(document.querySelectorAll('#writing-stream .w-entry')).filter(function (el) {
+        return el.innerText.indexOf('★') !== -1 || el.innerText.indexOf('项目 ↗') !== -1 || el.innerText.indexOf('Project') !== -1;
+      });
+    }
+    projCards.forEach(function (card, i) {
+      // match slug from card text if present
+      var slug = REPO_BY_INDEX[i] || REPO_BY_INDEX[0];
+      REPO_BY_INDEX.forEach(function (s2) {
+        var shortName = s2.split('/')[1];
+        if (card.innerText.indexOf(shortName) !== -1) slug = s2;
+      });
+      var d = starData[slug];
+      if (!d || typeof d.stars !== 'number') return;
+      var tag = card.querySelector('.w-entry-tag');
+      if (tag && tag.textContent.indexOf('★') !== -1) {
+        var nextTxt = tag.textContent.replace(/★\s*\d+/, '★' + d.stars);
+        if (tag.textContent !== nextTxt) tag.textContent = nextTxt;
+      }
+    });
+  }
+
   function renderStarMeta() {
+    syncWritingTags();
     var metas = document.querySelectorAll('.desk-proj .dp-meta');
     REPOS.forEach(function (r, i) {
       var el = metas[i];
@@ -247,6 +278,11 @@
   /* Boot */
   function boot() {
     loadStars();
+    if (window.MutationObserver) {
+      var ws = document.getElementById('writing-stream');
+      if (ws) new MutationObserver(function () { setTimeout(syncWritingTags, 60); }).observe(ws, { childList: true, subtree: true });
+      if (document.body) new MutationObserver(function () { setTimeout(syncWritingTags, 80); }).observe(document.body, { attributes: true, attributeFilter: ['data-lang'] });
+    }
     initFx();
     initFortune();
 
