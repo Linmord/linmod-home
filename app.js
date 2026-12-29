@@ -121,9 +121,9 @@
       topics: { all: "全部", lead: "关于", system: "系统与运维", code: "代码与工具", moon: "月光与日常", net: "网络与域名" },
       aboutTitle: "关于爱月",
       aboutBio: [
-        "我是爱月，一个喜欢把生活整理得井井有条、又常常在深夜里被月光绊住的人。Linux 和运维给了我一种安心的秩序：服务在跑，日志安静，一切各得其所。",
-        "我也喜欢折腾网络与域名，看一个请求穿过 DNS、经过代理，最后落在自己写的小页面上。JavaScript、Go、Python、Flutter 都是我手边的工具——写小插件、小工具，不为别的，只是想让日常里那些细小的麻烦少一点。",
-        "不写代码的时候，我大概在喝茶、看猫，或者对着窗外的月亮发呆。这里收着我的项目、手札和一些没有归类的念头，谢谢你路过。"
+        "爱月是我，小林是我，摸摸冰是我，Linmod也是我，我是一个混乱又冲动的存在，我一直在寻找心里的答案。",
+        "这个网站就像我摊开的一本草稿本。我在这里记录一些琐碎无章的文字：折腾系统时踩过的坑、半夜冒出来的怪念头、海边的风、某天的月亮，或者一些连我自己都觉得没头没尾的心情。它们不成体系，也谈不上有用，过几天再看，也许连我自己都会笑。",
+        "管它叫手札、日记还是碎碎念都好。我不确定以后回头看，这里会记下些什么——也许没有什么了不起的句子，至少留下些我活过的痕迹。"
       ],
       linkLabels: { github: "GitHub", x: "X", blog: "博客", email: "邮箱" },
       copy: "复制",
@@ -156,9 +156,9 @@
       topics: { all: "All", lead: "On", system: "Systems & Ops", code: "Code & Tools", moon: "Moonlight & Days", net: "Networks & Domains" },
       aboutTitle: "About Aiyue",
       aboutBio: [
-        "I'm Aiyue—someone who likes to keep life in quiet order, and who is still caught by moonlight late at night. Linux and operations give me a calm kind of order: services running, logs quiet, everything in its place.",
-        "I also enjoy tinkering with networks and domain names, watching a request travel through DNS and proxies before it lands on a small page I made. JavaScript, Go, Python and Flutter are the tools within reach; I write small plugins and utilities simply to make everyday friction a little lighter.",
-        "When I'm not writing code, I'm probably drinking tea, watching cats, or staring at the moon outside the window. Here I keep my projects, essays and a few unclassified thoughts. Thank you for stopping by."
+        "Aiyue is me, Xiaolin is me, Momobing is me, and Linmod is me too. I am a chaotic, impulsive being, and I am always searching for the answer in my heart.",
+        "This website is like a rough draft notebook spread open. Here I write down scattered pieces: the pits I fall into while messing with systems, strange thoughts that show up at midnight, the sea breeze, the moon on a certain night, and moods that even I find hard to place. They follow no system and serve no grand purpose; looking back a few days later, maybe even I will laugh.",
+        "Call them notes, a diary, or ramblings — the name does not matter much. I do not know what I will find here when I look back one day. Maybe nothing remarkable, just some trace that I was alive."
       ],
       linkLabels: { github: "GitHub", x: "X", blog: "Blog", email: "Email" },
       copy: "Copy",
@@ -191,9 +191,9 @@
       topics: { all: "すべて", lead: "について", system: "システムと運用", code: "コードと道具", moon: "月明かりと日常", net: "ネットとドメイン" },
       aboutTitle: "愛月について",
       aboutBio: [
-        "愛月といいます。暮らしを静かに整えるのが好きで、それでも深夜になると月明かりに足を止めてしまいます。Linux と運用は、サービスが動き、ログが静かで、すべてが然るべき場所にある、あの安心できる秩序をくれます。",
-        "ネットワークやドメインをいじるのも好きです。リクエストが DNS とプロキシを通り、自分で書いた小さなページに届くまでを眺めています。JavaScript、Go、Python、Flutter は手元の道具で、小さなプラグインやツールを書いて、日々のちょっとした面倒を減らしています。",
-        "コードを書いていないときは、お茶を飲み、猫を眺め、窓の外の月をぼんやり見ています。ここにはプロジェクトと手札、行き場のない考えを少し置いています。立ち寄ってくれてありがとう。"
+        "愛月も私で、小林も私で、摸摸冰も私で、Linmodも私。混乱していて衝動的な存在で、ずっと心の中の答えを探している。",
+        "このサイトは、私が広げたままにした下書きノートみたいなもの。ここには、システムをいじってつまずいた記録、真夜中に浮かぶ変な考え、海からの風、ある日の月、自分でもよく分からない気持ちを書き留めている。体系なんてなくて、特に役に立つわけでもない。数日後に見返したら、自分で笑ってしまうかもしれない。",
+        "手札でも、日記でも、つぶやきでも、呼び方はなんでもいい。将来ここを見返したとき、何が残っているのか、私にも分からない。大した言葉はないかもしれないけれど、せめて、私が生きてきた痕跡を残しておく。"
       ],
       linkLabels: { github: "GitHub", x: "X", blog: "ブログ", email: "メール" },
       copy: "コピー",
