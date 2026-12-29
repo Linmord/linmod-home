@@ -79,9 +79,18 @@ body[data-theme="night"] .loader-cn-name { color: #eef4ff; }
     transform: none !important; filter: none !important;
   }
   body.in-sky-view #view-sky .sky-copy {
+    background: rgba(255, 250, 245, 0.84) !important;
+    border: 1px solid rgba(255, 255, 255, 0.65) !important;
+    box-shadow: 0 12px 32px rgba(200, 120, 90, 0.12) !important;
+    backdrop-filter: blur(18px) !important;
+    -webkit-backdrop-filter: blur(18px) !important;
+  }
+  body.in-sky-view #view-sky #sky-date { color: #3b2d36 !important; }
+  body.in-sky-view #view-sky #sky-desc { color: #6f5d67 !important; }
+  body.in-sky-view[data-theme="night"] #view-sky .sky-copy {
     background: rgba(18, 36, 72, 0.86) !important;
     border-color: rgba(130, 180, 255, 0.26) !important;
-    backdrop-filter: blur(20px) !important;
+    box-shadow: 0 16px 40px rgba(2, 8, 24, 0.42) !important;
   }
   body[data-theme="night"] #view-sky #sky-date { color: #f4f8ff !important; }
   body[data-theme="night"] #view-sky #sky-desc { color: #d4e5ff !important; }
