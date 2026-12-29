@@ -14,7 +14,7 @@
   const EMAIL = "w2638301509@gmail.com";
   const GITHUB = "https://github.com/Linmord";
   const X_URL = "https://x.com/AiTsukixiaolin";
-  const SKILLS = "Linux · Network & DNS · PowerShell · Python · JavaScript · Go · Flutter · Three.js";
+  const SKILLS = "JavaScript · Go · Python · Network · NixOS · MyGo";
   const MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
   const raf = typeof window.requestAnimationFrame === "function"
@@ -1161,6 +1161,7 @@
       const rows = [
         { label: d.linkLabels.github, text: "@Linmord", href: GITHUB, external: true },
         { label: d.linkLabels.x, text: "@AiTsukixiaolin", href: X_URL, external: true },
+        { label: "Telegram", text: "@KobayashiAiTsuki", href: "https://t.me/KobayashiAiTsuki", external: true },
         { label: d.linkLabels.email, text: EMAIL, href: "mailto:" + EMAIL, external: false, copy: true }
       ];
       for (let r = 0; r < rows.length; r++) {
