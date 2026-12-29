@@ -3377,3 +3377,432 @@ body[data-theme="night"] .persona-shade {
   #top-bar .main-nav { gap: 12px !important; margin-left: 0 !important; }
   #top-bar .nav-item { font-size: 13.5px !important; }
 }
+
+/* ==================== 实时软件状态组件 + 图标切换动效 ==================== */
+.now-widget {
+  margin-top: 10px;
+  padding: 10px 12px 11px;
+  border-radius: 14px;
+  background: rgba(255, 244, 236, 0.72);
+  border: 1px solid rgba(225, 155, 125, 0.24);
+}
+body[data-theme="night"] .now-widget {
+  background: rgba(22, 42, 84, 0.52);
+  border-color: rgba(120, 180, 255, 0.22);
+}
+.now-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.now-label {
+  font-family: var(--font-mono-pair);
+  font-size: 10.5px;
+  letter-spacing: 1.4px;
+  color: #b85a3c;
+}
+body[data-theme="night"] .now-label { color: #8fc4ff; }
+.now-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: rgba(140, 140, 150, 0.5);
+}
+.now-dot.is-online {
+  background: #38c98a;
+  box-shadow: 0 0 0 3px rgba(56, 201, 138, 0.18);
+}
+.now-body {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.now-icon-wrap {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 2px 8px rgba(90, 50, 40, 0.10);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  transition: transform .22s ease, opacity .2s ease;
+  transform-origin: center center;
+}
+body[data-theme="night"] .now-icon-wrap {
+  background: rgba(40, 65, 115, 0.85);
+  box-shadow: 0 2px 10px rgba(3, 10, 28, 0.35);
+}
+.now-icon {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  display: block;
+}
+.now-fallback-icon {
+  font-size: 16px;
+  font-family: "LXGW WenKai", serif;
+  color: #c86848;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+body[data-theme="night"] .now-fallback-icon { color: #bcd8ff; }
+
+/* Icon flip out + spring pop-in animations */
+.now-icon-wrap.is-out {
+  transform: translateY(-8px) scale(0.4) rotateY(90deg) rotateZ(-12deg);
+  opacity: 0;
+  transition: transform .2s cubic-bezier(.5,0,.75,0), opacity .18s ease;
+}
+.now-icon-wrap.is-in {
+  animation: nowIconSpring .52s cubic-bezier(.2, 1.45, .4, 1) forwards;
+}
+@keyframes nowIconSpring {
+  0% { transform: translateY(10px) scale(0.35) rotateY(-90deg) rotateZ(14deg); opacity: 0; }
+  55% { transform: translateY(-3px) scale(1.14) rotateY(10deg) rotateZ(-4deg); opacity: 1; }
+  100% { transform: translateY(0) scale(1) rotateY(0deg) rotateZ(0deg); opacity: 1; }
+}
+.now-texts {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+.now-texts.is-text-in { animation: nowTextSlide .45s cubic-bezier(.2,.8,.2,1); }
+@keyframes nowTextSlide {
+  0% { opacity: 0; transform: translateY(8px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+.now-app {
+  font-family: "LXGW WenKai", serif;
+  font-size: 15.5px;
+  line-height: 1.35;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body[data-theme="day"] .now-app { color: #3f1e2a; }
+body[data-theme="night"] .now-app { color: #eef5ff; }
+.now-title {
+  font-family: "LXGW WenKai", serif;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: rgba(85, 50, 62, 0.78);
+  /* auto ellipsis for long titles */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  display: block;
+}
+body[data-theme="night"] .now-title { color: rgba(196, 220, 255, 0.80); }
+.now-title-fade { animation: nowTitleFade .38s ease; }
+@keyframes nowTitleFade {
+  0% { opacity: .25; }
+  100% { opacity: 1; }
+}
+
+/* Bottom nav links positioned at bottom of panel, one neat row */
+#view-home .desk-board .desk-navs {
+  margin-top: 12px !important;
+  padding-top: 10px !important;
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 6px !important;
+}
+#view-home .desk-board .desk-nav-link {
+  text-align: center;
+  justify-content: center;
+  display: flex;
+  padding: 4px 4px !important;
+  font-size: 12.5px !important;
+}
+
+/* 隐藏底部旧切换按钮 */
+#view-home #persona-flip-btn { display: none !important; }
+
+/* ==================== 移动端全新重设计：独立胶囊导航 + 一体画框面板（无断层无白底） ==================== */
+@media (max-width: 820px) {
+  /* 1) Independent floating pill navbar with solid frosted background (no bare text over art) */
+  #site-header,
+  body[data-theme="day"] #site-header,
+  body[data-theme="night"] #site-header {
+    position: fixed !important;
+    top: 10px !important;
+    left: 12px !important;
+    right: 12px !important;
+    width: auto !important;
+    transform: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: rgba(255, 248, 242, 0.95) !important;
+    border: 1px solid rgba(240, 205, 188, 0.85) !important;
+    border-radius: 18px !important;
+    box-shadow: 0 8px 26px rgba(160, 90, 70, 0.12) !important;
+    backdrop-filter: blur(20px) !important;
+    -webkit-backdrop-filter: blur(20px) !important;
+    z-index: 90 !important;
+  }
+  body[data-theme="night"] #site-header {
+    background: rgba(12, 25, 54, 0.95) !important;
+    border-color: rgba(95, 150, 235, 0.30) !important;
+    box-shadow: 0 10px 28px rgba(3, 8, 24, 0.45) !important;
+  }
+  #site-header .header-inner {
+    padding: 8px 12px !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    flex-wrap: nowrap !important;
+    height: auto !important;
+  }
+  .brand { display: flex !important; align-items: center !important; flex: 0 0 auto !important; }
+  #brand-logo, #top-bar #brand-logo {
+    width: 88px !important; height: 20px !important;
+    flex: 0 0 88px !important;
+  }
+  #top-bar .main-nav, .main-nav {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 10px !important;
+    margin-left: 0 !important;
+    flex: 1 1 auto !important;
+    justify-content: flex-end !important;
+    position: static !important;
+    background: none !important;
+    padding: 0 !important;
+  }
+  #top-bar .nav-item { font-size: 12.5px !important; padding: 4px 0 !important; white-space: nowrap; }
+  #site-header .top-right, #nav-toggle { display: none !important; }
+
+  /* 2) Cohesive single-card Home layout filling screen without bottom cream gap */
+  .page-shell { width: 100% !important; }
+  #view-home {
+    display: flex !important;
+    flex-direction: column !important;
+    margin: 0 10px !important;
+    padding: 68px 0 14px !important;
+    min-height: 100svh !important;
+    background: transparent !important;
+    overflow: visible !important;
+  }
+  /* Art box: full 16:9 uncropped illustration as the top half of one unified card */
+  #view-home .persona-art.art-light {
+    position: relative !important;
+    display: block !important;
+    flex: 0 0 auto !important;
+    order: 1 !important;
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 16 / 9 !important;
+    inset: auto !important;
+    border-radius: 22px 22px 0 0 !important;
+    background-size: 100% 100% !important;
+    background-position: center center !important;
+  }
+  #view-home .persona-art.art-dark {
+    position: absolute !important;
+    top: 68px !important; left: 0 !important; right: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 16 / 9 !important;
+    order: 1 !important;
+    border-radius: 22px 22px 0 0 !important;
+    background-size: 100% 100% !important;
+    background-position: center center !important;
+    pointer-events: none;
+  }
+  #view-home .persona-shade { display: none !important; }
+
+  /* Panel attached directly under art (rounded bottom corners, same glass family) */
+  #view-home .desk-board {
+    position: relative !important;
+    left: auto !important; top: auto !important;
+    order: 2 !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 14px 16px 12px !important;
+    border-radius: 0 0 22px 22px !important;
+    background: rgba(255, 250, 245, 0.94) !important;
+    border: 1px solid rgba(240, 205, 188, 0.65) !important;
+    box-shadow: 0 14px 32px rgba(180, 95, 70, 0.10) !important;
+    flex: 0 0 auto !important;
+  }
+  body[data-theme="night"] #view-home .desk-board {
+    background: rgba(14, 28, 60, 0.94) !important;
+    border-color: rgba(95, 150, 235, 0.25) !important;
+  }
+  #view-home .desk-proj { padding: 6px 4px !important; }
+  #view-home .dp-name { font-size: 14.5px !important; }
+  #view-home .now-widget { padding: 8px 11px !important; margin-top: 8px !important; }
+  #view-home .desk-board .desk-navs {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+    margin-top: 10px !important;
+    padding-top: 10px !important;
+  }
+  #view-home .desk-board .desk-nav-link {
+    font-size: 12.5px !important;
+    padding: 5px 2px !important;
+    white-space: nowrap;
+  }
+  #view-home .home-quote-box { display: none !important; }
+
+  /* Footer bar sits right under the card, no giant empty space */
+  .bottom-bar {
+    position: static !important;
+    margin: 10px 2px 0 !important;
+    padding: 0 4px !important;
+    display: flex !important;
+    justify-content: space-between !important;
+    font-size: 12px !important;
+  }
+  .bottom-bar .bottom-right { font-size: 12px !important; }
+  .bottom-bar .theme-btn { font-size: 12px !important; }
+}
+
+/* ==================== 移动端顶栏与一体卡片精准修复（#top-bar 真实 id） ==================== */
+@media (max-width: 820px) {
+  .stage {
+    padding: 0 !important;
+    inset: 0 !important;
+  }
+  #glass-panel {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border-radius: 0 !important;
+    min-height: 100svh !important;
+    height: auto !important;
+  }
+
+  /* Real navbar pill: #top-bar (NOT #site-header) */
+  #top-bar,
+  body[data-theme="day"] #top-bar,
+  body[data-theme="night"] #top-bar {
+    position: fixed !important;
+    top: 10px !important;
+    left: 10px !important;
+    right: 10px !important;
+    transform: none !important;
+    margin: 0 !important;
+    width: auto !important;
+    background: rgba(255, 249, 244, 0.96) !important;
+    border: 1px solid rgba(238, 200, 182, 0.9) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 8px 24px rgba(170, 90, 70, 0.13) !important;
+    backdrop-filter: blur(20px) !important;
+    -webkit-backdrop-filter: blur(20px) !important;
+    padding: 0 !important;
+    z-index: 120 !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+  }
+  body[data-theme="night"] #top-bar {
+    background: rgba(13, 27, 58, 0.96) !important;
+    border-color: rgba(105, 160, 240, 0.30) !important;
+    box-shadow: 0 10px 26px rgba(2, 8, 24, 0.45) !important;
+  }
+  #top-bar .brand {
+    display: flex !important;
+    align-items: center !important;
+    flex: 0 0 auto !important;
+    margin-left: 12px !important;
+  }
+  #top-bar #brand-logo {
+    width: 86px !important;
+    height: 20px !important;
+    flex: 0 0 86px !important;
+  }
+  #top-bar .main-nav {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 11px !important;
+    flex: 1 1 auto !important;
+    justify-content: flex-end !important;
+    position: static !important;
+    padding: 0 12px 0 0 !important;
+    background: none !important;
+    border: none !important;
+  }
+  #top-bar .nav-item {
+    font-size: 12.5px !important;
+    padding: 0 !important;
+    white-space: nowrap !important;
+    color: #5c3644 !important;
+  }
+  body[data-theme="night"] #top-bar .nav-item { color: #d4e5ff !important; }
+
+  /* Unified outer card on Home: art top + panel bottom, zero double border and no bottom empty gap */
+  #view-home {
+    display: flex !important;
+    flex-direction: column !important;
+    margin: 0 10px !important;
+    padding: 64px 0 0 !important;
+    min-height: 0 !important;
+    background: transparent !important;
+    flex: 1 0 auto !important;
+  }
+  .view.view-home { flex: 1 0 auto !important; }
+
+  #view-home .persona-art.art-light {
+    position: relative !important;
+    flex: 0 0 auto !important;
+    order: 1 !important;
+    width: 100% !important;
+    height: calc((100vw - 20px) * 0.5625) !important;
+    aspect-ratio: auto !important;
+    inset: auto !important;
+    border-radius: 20px 20px 0 0 !important;
+    background-size: 100% 100% !important;
+    background-position: center center !important;
+  }
+  #view-home .persona-art.art-dark {
+    position: absolute !important;
+    top: 64px !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: calc((100vw - 20px) * 0.5625) !important;
+    aspect-ratio: auto !important;
+    border-radius: 20px 20px 0 0 !important;
+    background-size: 100% 100% !important;
+    background-position: center center !important;
+    transform: none !important;
+  }
+  #view-home .desk-board {
+    flex: 0 0 auto !important;
+    order: 2 !important;
+    width: 100% !important;
+    margin: 0 !important;
+    border-radius: 0 0 20px 20px !important;
+    padding: 14px 14px 12px !important;
+    border-top: none !important;
+  }
+  #view-home .now-app { font-size: 15px !important; }
+  #view-home .desk-nav-link { font-size: 12.5px !important; }
+
+  /* Footer bar sits snugly below card with gentle matching backdrop */
+  .bottom-bar {
+    position: relative !important;
+    left: auto !important;
+    bottom: auto !important;
+    order: 10 !important;
+    margin: 12px 14px 18px !important;
+    padding: 0 !important;
+    z-index: 20 !important;
+  }
+  body.on-home .ambient-bg { background: #fff1e8 !important; }
+  body.on-home[data-theme="night"] .ambient-bg { background: #071026 !important; }
+}

@@ -10,7 +10,8 @@
   <link rel="preload" href="assets/fonts/LXGWWenKai-Subset.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/cormorant-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" as="image" href="assets/persona-light.webp">
-  <link rel="stylesheet" href="styles.css?v=finalWebp2">
+  <link rel="stylesheet" href="styles.css?v=mobBase">
+  <link rel="stylesheet" href="mobile.css?v=m5" />
 </head>
 <body data-theme="day" data-lang="zh" class="on-home is-booting">
   <div class="ambient-bg" aria-hidden="true"></div>
@@ -63,43 +64,50 @@
 
         <div class="desk-board">
           <div class="desk-head">
-            <span class="desk-label">此刻 · 工作台</span>
+            <span class="desk-label" data-i18n-desk="boardTitle">此刻 · 工作台</span>
             <span id="desk-clock" class="desk-clock">--:--:--</span>
           </div>
           <div class="desk-projects">
-            <div class="desk-sub">最近在折腾</div>
+            <div class="desk-sub" data-i18n-desk="projectsSub">最近在折腾</div>
             <a class="desk-proj" href="https://github.com/Linmord/ypm-plugin-lingaiyuelx" target="_blank" rel="noopener">
-              <span class="dp-name">音源扩展插件</span><span class="dp-meta">JS · ★50</span>
+              <span class="dp-name" data-i18n-desk="proj1">音源扩展插件</span><span class="dp-meta">JS · ★50</span>
             </a>
             <a class="desk-proj" href="https://github.com/Linmord/teleai-maas-magpie-plugin" target="_blank" rel="noopener">
-              <span class="dp-name">天翼 MaaS 接入插件</span><span class="dp-meta">JS · ★3</span>
+              <span class="dp-name" data-i18n-desk="proj2">天翼 MaaS 接入插件</span><span class="dp-meta">JS · ★3</span>
             </a>
             <a class="desk-proj" href="https://github.com/Linmord/fanqie-desktop-enhanced" target="_blank" rel="noopener">
-              <span class="dp-name">番茄小说桌面版</span><span class="dp-meta">TS · ★1</span>
+              <span class="dp-name" data-i18n-desk="proj3">番茄小说桌面版</span><span class="dp-meta">TS · ★1</span>
             </a>
           </div>
-          <div class="desk-navs">
-            <a href="#writing" data-go-view="writing" class="desk-nav-link">手札</a>
-            <a href="#friends" data-go-view="friends" class="desk-nav-link">友链</a>
-            <a href="#about" data-go-view="about" class="desk-nav-link">关于</a>
-            <a href="https://github.com/Linmord" target="_blank" rel="noopener" class="desk-nav-link">GitHub</a>
+
+          <!-- 实时软件组件：放在原标签组的位置 -->
+          <div id="now-widget" class="now-widget" aria-live="polite">
+            <div class="now-head">
+              <span class="now-label" id="now-label" data-i18n-desk="nowUsing">正在使用</span>
+              <span class="now-dot" id="now-dot" aria-hidden="true"></span>
+            </div>
+            <div class="now-body" id="now-body">
+              <div class="now-icon-wrap" id="now-icon-wrap">
+                <img id="now-icon" class="now-icon" alt="" src="" hidden />
+                <span id="now-fallback-icon" class="now-fallback-icon">✦</span>
+              </div>
+              <div class="now-texts" id="now-texts">
+                <div id="now-app" class="now-app">AiTsuki</div>
+                <div id="now-title" class="now-title" title="">…</div>
+              </div>
+            </div>
           </div>
-          <button id="persona-flip-btn" class="desk-flip-btn" type="button" aria-label="切换白天干活与深夜抱鲨鱼人格">
-            <span class="pk-light">现在：☀ 白天干活 · 切到深夜抱鲨鱼</span>
-            <span class="pk-dark">现在：☾ 深夜抱鲨鱼 · 回到白天干活</span>
-          </button>
-          <span id="persona-flip-hint" hidden></span>
+
+          <!-- 标签组移到底部（原切换按钮的位置） -->
+          <div class="desk-navs">
+            <a href="#writing" data-go-view="writing" class="desk-nav-link" data-i18n-desk="navWriting">手札</a>
+            <a href="#friends" data-go-view="friends" class="desk-nav-link" data-i18n-desk="navFriends">友链</a>
+            <a href="#about" data-go-view="about" class="desk-nav-link" data-i18n-desk="navAbout">关于</a>
+            <a href="https://github.com/Linmord" target="_blank" rel="noopener" class="desk-nav-link" data-i18n-desk="navGithub">GitHub</a>
+          </div>
+          <button id="persona-flip-btn" type="button" hidden aria-hidden="true"><span id="persona-flip-hint"></span></button>
         </div>
 
-        <div id="home-quote-box" class="home-quote-box">
-          <div class="quote-rule" aria-hidden="true"></div>
-          <p id="home-quote" class="home-quote" title="点击换一句"></p>
-          <div class="home-meta">
-            <em id="home-title"></em>
-            <span id="home-date"></span>
-          </div>
-          <div id="home-dots" class="home-dots"></div>
-        </div>
       </section>
 
       <section id="view-writing" class="view view-writing" data-view-section="writing">
@@ -175,7 +183,8 @@
   <script src="friends.js?v=1"></script>
   <script src="flow.js?v=1"></script>
   <script src="sky.js?v=2"></script>
-  <script src="desk.js?v=1"></script>
+  <script src="desk.js?v=deskLive3"></script>
   <script src="app.js?v=art1"></script>
+  <script src="mobile.js?v=m3"></script>
 </body>
 </html>
