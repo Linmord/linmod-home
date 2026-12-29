@@ -14,7 +14,8 @@
   const EMAIL = "w2638301509@gmail.com";
   const GITHUB = "https://github.com/Linmord";
   const X_URL = "https://x.com/AiTsukixiaolin";
-    const SKILLS = "Linux · Network & DNS · PowerShell · Python · JavaScript · Go · Flutter · Three.js";
+  const BLOG_URL = "https://linmod.de";
+  const SKILLS = "Linux · Network & DNS · PowerShell · Python · JavaScript · Go · Flutter · Three.js";
   const MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
   const raf = typeof window.requestAnimationFrame === "function"
@@ -246,7 +247,7 @@
       topics: ["code", "moon"],
       date: "2026-12-12",
       sortDate: "2026.12.12",
-      stars: 52,
+      stars: 50,
       url: "https://github.com/Linmord/ypm-plugin-lingaiyuelx",
       quote: {
         zh: "把散落各处的歌单，重新缝回同一个播放器。",
@@ -534,18 +535,6 @@
       const avatar = createEl("div", "friend-avatar", initial);
       avatar.style.background = item.color || "#f5c6a5";
       avatar.style.color = "#3b2833";
-      if (item.image) {
-        const img = document.createElement("img");
-        img.className = "friend-avatar-img";
-        img.alt = "";
-        img.decoding = "async";
-        img.referrerPolicy = "no-referrer";
-        img.addEventListener("load", function () { img.classList.add("is-loaded"); });
-        img.addEventListener("error", function () { img.remove(); });
-        avatar.appendChild(img);
-        const targetSrc = item.image;
-        setTimeout(function () { img.src = targetSrc; }, 600 + Math.random() * 600);
-      }
       card.appendChild(avatar);
 
       const info = createEl("div", "friend-info");
@@ -1159,6 +1148,7 @@
       const rows = [
         { label: d.linkLabels.github, text: "@Linmord", href: GITHUB, external: true },
         { label: d.linkLabels.x, text: "@AiTsukixiaolin", href: X_URL, external: true },
+        { label: d.linkLabels.blog, text: "linmod.de", href: BLOG_URL, external: true },
         { label: d.linkLabels.email, text: EMAIL, href: "mailto:" + EMAIL, external: false, copy: true }
       ];
       for (let r = 0; r < rows.length; r++) {
