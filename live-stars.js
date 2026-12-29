@@ -59,11 +59,11 @@
   }
 
   function start() {
-    setTimeout(fetchStars, 1500);
+    setTimeout(fetchStars, 1200);
     // Sync UI gently every 60s so re-rendered lists keep real numbers
     setInterval(function () { applyStars(); }, 60000);
     // Refresh from network every 10 minutes
-    setInterval(fetchStars, 600000);
+    setInterval(fetchStars, 30000);
     // Clicking Writing tab re-renders list -> apply after short delay via one-shot timeout
     document.addEventListener('click', function (e) {
       var t = e.target && e.target.closest ? e.target.closest('[data-view="writing"], .nav-item') : null;
