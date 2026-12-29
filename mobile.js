@@ -83,7 +83,7 @@
           document.documentElement.style.overflow = isOpen ? 'hidden' : '';
           document.body.style.overflow = isOpen ? 'hidden' : '';
           document.body.classList.toggle('m-reader-open', isOpen);
-          if (isOpen) { var rb = document.getElementById('reader-close'); if (rb) rb.textContent = '←'; }
+          if (isOpen) { updateBackButton(); }
         }
       });
       rObs.observe(reader, { attributes: true, attributeFilter: ['hidden'] });
@@ -98,6 +98,7 @@
 
     syncLabels();
     syncViewState();
+    updateBackButton();
   }
 
   function goView(v) {
@@ -125,7 +126,18 @@
     syncLabels();
   }
 
+
+  function updateBackButton() {
+    var rb = document.getElementById('reader-close');
+    if (!rb) return;
+    var lang = getLang();
+    var txt = lang === 'en' ? 'Back' : (lang === 'ja' ? '戻る' : '返回');
+    rb.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg><span class="m-back-label">' + txt + '</span>';
+  }
+
   function syncLabels() {
+    var bl = document.querySelector('.m-back-label');
+    if (bl) { var gl = getLang(); bl.textContent = gl === 'en' ? 'Back' : (gl === 'ja' ? '戻る' : '返回'); }
     var lang = getLang();
     document.querySelectorAll('.m-tab').forEach(function (btn) {
       var v = btn.getAttribute('data-m-view');
