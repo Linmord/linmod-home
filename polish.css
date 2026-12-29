@@ -86,3 +86,6 @@ body[data-theme="night"] .loader-cn-name { color: #eef4ff; }
   body[data-theme="night"] #view-sky #sky-date { color: #f4f8ff !important; }
   body[data-theme="night"] #view-sky #sky-desc { color: #d4e5ff !important; }
 }
+
+.friend-avatar { position: relative; overflow: hidden; }
+.friend-avatar-img { position: absolute; inset: 0; width: 100% !important; height: 100% !important; object-fit: cover; border-radius: inherit; display: block; }
