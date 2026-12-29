@@ -2938,9 +2938,7 @@ body[data-theme="night"].on-home #glass-panel { background: #09152e !important; 
   background-image: url("assets/persona-light.jpg?v=1");
   opacity: 1;
 }
-.persona-art.art-dark {
-  background-image: url("assets/persona-dark.jpg?v=1");
-}
+.persona-art.art-dark { background-image: url("assets/persona-dark.webp?v=1"); }
 body[data-theme="night"] .persona-art.art-light { opacity: 0; }
 body[data-theme="night"] .persona-art.art-dark { opacity: 1; transform: scale(1); }
 body[data-theme="day"] .persona-art.art-dark { opacity: 0; }
@@ -3129,8 +3127,8 @@ body[data-theme="night"] .bottom-bar .theme-btn {
 
 
 /* ==================== 努力工作 vs 深夜抱鲨鱼：左侧小巧工作台面板 ==================== */
-.persona-art.art-light { background-image: url("assets/work-light.jpg?v=4"); }
-.persona-art.art-dark { background-image: url("assets/shark-dark.jpg?v=4"); }
+.persona-art.art-light { background-image: url("assets/persona-light.webp?v=1"); }
+.persona-art.art-dark { background-image: url("assets/persona-dark.webp?v=1"); }
 
 .persona-plain { display: none !important; }
 .desk-board {
@@ -3343,3 +3341,39 @@ body[data-theme="day"] .persona-shade {
   }
 }
 #view-home .home-quote-box, #view-home #home-quote-box { display: none !important; }
+
+/* 接入定稿光暗插画（WebP 精简体积）：小面板不挡脸、薄雾轻量化 */
+body[data-theme="day"] .persona-shade {
+  background: linear-gradient(90deg, rgba(255, 242, 232, 0.55) 0%, rgba(255, 240, 228, 0.32) 16%, rgba(255, 238, 226, 0) 29%) !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+}
+body[data-theme="night"] .persona-shade {
+  background: linear-gradient(90deg, rgba(6, 13, 30, 0.42) 0%, rgba(6, 13, 30, 0.18) 20%, rgba(6, 13, 30, 0) 34%) !important;
+}
+@media (min-width: 821px) {
+  #view-home .desk-board {
+    left: 3.8% !important;
+    top: 96px !important;
+    width: 250px !important;
+    padding: 16px 18px !important;
+    background: rgba(255, 250, 245, 0.80) !important;
+    box-shadow: 0 12px 32px rgba(180, 95, 70, 0.08) !important;
+  }
+  body[data-theme="night"] #view-home .desk-board {
+    background: rgba(10, 22, 48, 0.72) !important;
+  }
+  #view-home .dp-name { font-size: 14.5px !important; }
+  #view-home .desk-flip-btn, #view-home #persona-flip-btn.desk-flip-btn { font-size: 12.5px !important; }
+  #view-home #persona-flip-btn.desk-flip-btn .pk-light,
+  #view-home #persona-flip-btn.desk-flip-btn .pk-dark { font-size: 12.5px; }
+}
+.persona-art { background-position: center center !important; }
+
+@media (max-width: 900px) {
+  #top-bar { gap: 14px !important; }
+  .brand { margin-right: 8px; flex-shrink: 0; }
+  #brand-logo, #top-bar #brand-logo { width: 96px !important; height: 20px !important; flex: 0 0 96px !important; }
+  #top-bar .main-nav { gap: 12px !important; margin-left: 0 !important; }
+  #top-bar .nav-item { font-size: 13.5px !important; }
+}
