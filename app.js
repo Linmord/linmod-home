@@ -759,7 +759,7 @@
     } else if (canvas) {
       drawPixelLogo(canvas, { color: "#2a3336", reveal: 1 });
     }
-    window.setTimeout(finishBoot, reducedMotion ? 650 : (window.__loaderSkinActive ? 2350 : 1550));
+    window.setTimeout(finishBoot, reducedMotion ? 650 : (window.__loaderSkinActive ? 1900 : 1550));
   }
 
   /* ============================================================
