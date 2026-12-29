@@ -162,7 +162,7 @@
   }
 
   function applyPresence(d, forceNoAnim) {
-    var valid = !!(d && ((d.away && d.online) || (d.online && d.app && (Date.now() - (d.ts || 0) < 90 * 1000))));
+    var valid = !!(d && ((d.away && d.online) || (d.online && d.app && (Date.now() - (d.ts || 0) < 5 * 60 * 1000))));
     if (valid) {
       var appKey = (d.away ? 'AWAY|' : '') + (d.app || '') + '|' + (d.process || '');
       var sig = appKey + '||' + (d.title || '');
@@ -207,9 +207,10 @@
         scheduleNext(3500);
       })
       .catch(function () {
-        // network unreachable: keep last state until stale (>12min handled inside applyPresence on next successful poll);
-        // if we never had data, keep offline state; retry slightly slower (20s)
-        if (!onlineNow) applyPresence({ online: false }, true);
+        // Network unreachable: keep last state briefly; only mark offline if already stale beyond 5min threshold
+        if (!onlineNow || (currentData && Date.now() - (currentData.ts || 0) > 5 * 60 * 1000)) {
+          applyPresence({ online: false }, true);
+        }
         scheduleNext(8000);
       });
   }
@@ -251,6 +252,18 @@
       });
       mo.observe(document.body, { attributes: true, attributeFilter: ['data-lang'] });
     }
+
+    // Refresh immediately when user returns to tab/window (avoid stale state after background timer throttling)
+    var lastVisiblePoll = 0;
+    function onBecomeVisible() {
+      if (document.hidden) return;
+      var nowT = Date.now();
+      if (nowT - lastVisiblePoll < 2000) return;
+      lastVisiblePoll = nowT;
+      pollPresence();
+    }
+    document.addEventListener('visibilitychange', onBecomeVisible);
+    window.addEventListener('focus', onBecomeVisible);
 
     // Initial fetch then loop
     fetchPresence()
