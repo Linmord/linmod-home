@@ -101,8 +101,14 @@
     updateBackButton();
   }
 
+  function resetPageScroll() {
+    try { window.scrollTo(0, 0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0; } catch (e) {}
+  }
+
   function goView(v) {
-    if (v === currentView && document.body.classList.contains('on-' + v)) return;
+    if (v === currentView && document.body.classList.contains('on-' + v)) { resetPageScroll(); return; }
+    setTimeout(resetPageScroll, 60);
+    setTimeout(resetPageScroll, 260);
     // Use app's own navigation buttons so SPA state/i18n/hash stay in sync
     if (v === 'home') {
       var brand = document.getElementById('brand-link');

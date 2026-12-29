@@ -1063,6 +1063,7 @@
   function setTopic(topic) {
     if (topic !== "all" && TOPICS.indexOf(topic) === -1) topic = "all";
     state.topic = topic;
+    try { if (window.innerWidth <= 820) window.scrollTo(0, 0); } catch (e) {}
     if (writingEls && writingEls.topicBar) {
       const buttons = $$(".topic-link", writingEls.topicBar);
       for (let i = 0; i < buttons.length; i++) {
