@@ -3129,8 +3129,8 @@ body[data-theme="night"] .bottom-bar .theme-btn {
 
 
 /* ==================== 努力工作 vs 深夜抱鲨鱼：左侧小巧工作台面板 ==================== */
-.persona-art.art-light { background-image: url("assets/work-light.jpg?v=2"); }
-.persona-art.art-dark { background-image: url("assets/shark-dark.jpg?v=2"); }
+.persona-art.art-light { background-image: url("assets/work-light.jpg?v=4"); }
+.persona-art.art-dark { background-image: url("assets/shark-dark.jpg?v=4"); }
 
 .persona-plain { display: none !important; }
 .desk-board {
@@ -3331,3 +3331,15 @@ body[data-theme="day"] .persona-shade {
   -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 54%, transparent 78%) !important;
   mask-image: linear-gradient(180deg, #000 0%, #000 54%, transparent 78%) !important;
 }
+
+@media (min-width: 821px) { .desk-board { top: 88px !important; padding-top: 16px !important; padding-bottom: 16px !important; } }
+
+/* 最终微调：收窄工作台面板避开灯头与发丝，隐藏左下引句让画面干净 */
+@media (min-width: 821px) {
+  #view-home .desk-board {
+    width: 288px !important;
+    left: 4.6% !important;
+    padding: 16px 18px !important;
+  }
+}
+#view-home .home-quote-box, #view-home #home-quote-box { display: none !important; }
