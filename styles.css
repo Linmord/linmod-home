@@ -3126,3 +3126,208 @@ body[data-theme="night"] .bottom-bar .theme-btn {
   #top-bar .main-nav { gap: 16px !important; }
   #top-bar .nav-item { font-size: 14.5px !important; }
 }
+
+
+/* ==================== 努力工作 vs 深夜抱鲨鱼：左侧小巧工作台面板 ==================== */
+.persona-art.art-light { background-image: url("assets/work-light.jpg?v=2"); }
+.persona-art.art-dark { background-image: url("assets/shark-dark.jpg?v=2"); }
+
+.persona-plain { display: none !important; }
+.desk-board {
+  position: absolute;
+  left: 5.2%;
+  top: 112px;
+  width: min(336px, 36%);
+  z-index: 10;
+  padding: 20px 22px 20px;
+  border-radius: 20px;
+  background: rgba(255, 250, 245, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 14px 40px rgba(190, 100, 75, 0.10);
+  color: #462330;
+}
+body[data-theme="night"] .desk-board {
+  background: rgba(10, 22, 48, 0.62);
+  border-color: rgba(130, 180, 255, 0.20);
+  box-shadow: 0 16px 44px rgba(2, 8, 26, 0.38);
+  color: #e6f0ff;
+}
+.desk-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid rgba(170, 100, 85, 0.16);
+}
+body[data-theme="night"] .desk-head { border-bottom-color: rgba(130, 180, 255, 0.16); }
+.desk-label { font-family: "LXGW WenKai", serif; font-size: 14.5px; letter-spacing: 1px; opacity: .85; }
+.desk-clock { font-family: var(--font-mono-pair); font-size: 13px; opacity: .75; }
+
+.desk-sub {
+  font-family: var(--font-mono-pair);
+  font-size: 11px;
+  letter-spacing: 2px;
+  opacity: .6;
+  margin-bottom: 8px;
+}
+.desk-proj {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 8px;
+  margin: 0 -8px;
+  border-radius: 10px;
+  text-decoration: none;
+  color: inherit;
+  transition: background .25s ease, transform .25s ease;
+}
+.desk-proj:hover {
+  background: rgba(234, 109, 75, 0.10);
+  transform: translateX(3px);
+}
+body[data-theme="night"] .desk-proj:hover { background: rgba(110, 176, 255, 0.12); }
+.dp-name { font-family: "LXGW WenKai", serif; font-size: 16px; line-height: 1.4; }
+.dp-meta { font-family: var(--font-mono-pair); font-size: 11.5px; color: #d96b4c; white-space: nowrap; }
+body[data-theme="night"] .dp-meta { color: #8fc4ff; }
+
+.desk-navs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(170, 100, 85, 0.16);
+}
+body[data-theme="night"] .desk-navs { border-top-color: rgba(130, 180, 255, 0.16); }
+.desk-nav-link {
+  font-family: "LXGW WenKai", serif;
+  font-size: 13.5px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  text-decoration: none;
+  color: inherit;
+  border: 1px solid rgba(170, 100, 85, 0.22);
+  transition: background .25s ease, border-color .25s ease;
+}
+.desk-nav-link:hover { background: rgba(234, 109, 75, 0.12); border-color: rgba(234, 109, 75, 0.4); }
+body[data-theme="night"] .desk-nav-link { border-color: rgba(130, 180, 255, 0.24); }
+body[data-theme="night"] .desk-nav-link:hover { background: rgba(110, 176, 255, 0.15); }
+
+.desk-flip-btn {
+  width: 100%;
+  margin-top: 16px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(234, 109, 75, 0.3);
+  background: rgba(255, 238, 228, 0.85);
+  color: #a8452c;
+  font-family: "LXGW WenKai", serif;
+  font-size: 14px;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: background .3s ease, transform .25s ease;
+}
+.desk-flip-btn:hover { background: rgba(255, 226, 210, 0.95); transform: translateY(-1px); }
+body[data-theme="night"] .desk-flip-btn {
+  background: rgba(30, 62, 122, 0.5);
+  border-color: rgba(130, 190, 255, 0.32);
+  color: #cfe4ff;
+}
+body[data-theme="night"] .desk-flip-btn:hover { background: rgba(40, 82, 158, 0.65); }
+
+#persona-flip-btn.pk-old { background: none; }
+.view-home .desk-flip-btn,
+#view-home #persona-flip-btn.desk-flip-btn {
+  width: 100%;
+  border-radius: 12px !important;
+  padding: 10px 14px !important;
+  font-size: 14px !important;
+  box-shadow: none !important;
+  background: rgba(255, 238, 228, 0.85) !important;
+  color: #a8452c !important;
+  border-color: rgba(234, 109, 75, 0.3) !important;
+}
+#view-home #persona-flip-btn.desk-flip-btn:hover { transform: translateY(-1px) !important; }
+body[data-theme="night"] #view-home #persona-flip-btn.desk-flip-btn {
+  background: rgba(30, 62, 122, 0.5) !important;
+  color: #cfe4ff !important;
+  border-color: rgba(130, 190, 255, 0.32) !important;
+}
+#view-home #persona-flip-btn.desk-flip-btn .pk-light,
+#view-home #persona-flip-btn.desk-flip-btn .pk-dark { font-size: 14px; }
+
+@media (max-width: 820px) {
+  #view-home .desk-board {
+    position: relative !important;
+    left: auto !important; top: auto !important;
+    width: calc(100% - 44px) !important;
+    margin: 0 22px !important;
+    transform: translateY(min(94vw, 390px));
+    margin-bottom: min(94vw, 390px);
+  }
+  #view-home .home-quote-box, #home-quote-box {
+    transform: translateY(min(94vw, 390px));
+  }
+}
+
+/* 移动端修复：上方独立完整插画块，下方依次排列工作台与引句（零重叠） */
+@media (max-width: 820px) {
+  #view-home {
+    display: flex !important;
+    flex-direction: column !important;
+    overflow-y: auto !important;
+    background: #fff4ec !important;
+    position: relative;
+  }
+  body[data-theme="night"] #view-home { background: #091530 !important; }
+  #view-home .persona-art.art-light {
+    position: relative !important;
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    height: 340px !important;
+    inset: auto !important;
+    order: 1 !important;
+    background-position: 46% 26% !important;
+    opacity: 1;
+  }
+  #view-home .persona-art.art-dark {
+    position: absolute !important;
+    top: 0 !important; left: 0 !important; right: 0 !important;
+    width: 100% !important;
+    height: 340px !important;
+    order: 1 !important;
+    background-position: 50% 22% !important;
+    transform: none !important;
+    opacity: 0;
+  }
+  body[data-theme="night"] #view-home .persona-art.art-light { opacity: 0; }
+  body[data-theme="night"] #view-home .persona-art.art-dark { opacity: 1; }
+  #view-home .persona-shade { display: none !important; }
+  #view-home .desk-board {
+    position: relative !important;
+    left: auto !important; top: auto !important;
+    transform: none !important;
+    order: 2 !important;
+    width: calc(100% - 36px) !important;
+    margin: 16px 18px 4px !important;
+  }
+  #view-home .home-quote-box, #view-home #home-quote-box {
+    position: relative !important;
+    left: auto !important; bottom: auto !important;
+    transform: none !important;
+    order: 3 !important;
+    width: calc(100% - 44px) !important;
+    margin: 12px 22px 74px !important;
+  }
+}
+
+/* 让左侧薄雾只覆盖上半部文字区，下半部不洗白黑猫与桌面 */
+body[data-theme="day"] .persona-shade {
+  background: linear-gradient(90deg, rgba(255,243,234,0.84) 0%, rgba(255,241,230,0.66) 24%, rgba(255,238,226,0) 40%) !important;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 54%, transparent 78%) !important;
+  mask-image: linear-gradient(180deg, #000 0%, #000 54%, transparent 78%) !important;
+}

@@ -9,7 +9,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="preload" href="assets/fonts/LXGWWenKai-Subset.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/cormorant-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=art2">
+  <link rel="stylesheet" href="styles.css?v=work4">
 </head>
 <body data-theme="day" data-lang="zh" class="on-home is-booting">
   <div class="ambient-bg" aria-hidden="true"></div>
@@ -56,15 +56,40 @@
         <div class="persona-art art-light" aria-hidden="true"></div>
         <div class="persona-art art-dark" aria-hidden="true"></div>
         <div class="persona-shade" aria-hidden="true"></div>
-        <div class="persona-plain">
-          <div class="persona-kicker"><span class="pk-light">THE LIGHT SIDE</span><span class="pk-dark">THE DARK SIDE</span></div>
-          <h2 id="persona-title" class="persona-title">光之我</h2>
-          <p id="persona-desc" class="persona-desc"></p>
-          <button id="persona-flip-btn" class="persona-flip-btn" type="button" aria-label="切换光之我与暗之我">
-            <span class="pk-light">↔</span>
-            <span id="persona-flip-hint">翻到暗之面看看 →</span>
+
+        <!-- 兼容 app.js 的旧文案 id（隐藏，不展示宣传大字） -->
+        <div hidden aria-hidden="true"><h2 id="persona-title">光之我</h2><p id="persona-desc"></p></div>
+
+        <div class="desk-board">
+          <div class="desk-head">
+            <span class="desk-label">此刻 · 工作台</span>
+            <span id="desk-clock" class="desk-clock">--:--:--</span>
+          </div>
+          <div class="desk-projects">
+            <div class="desk-sub">最近在折腾</div>
+            <a class="desk-proj" href="https://github.com/Linmord/ypm-plugin-lingaiyuelx" target="_blank" rel="noopener">
+              <span class="dp-name">音源扩展插件</span><span class="dp-meta">JS · ★50</span>
+            </a>
+            <a class="desk-proj" href="https://github.com/Linmord/teleai-maas-magpie-plugin" target="_blank" rel="noopener">
+              <span class="dp-name">天翼 MaaS 接入插件</span><span class="dp-meta">JS · ★3</span>
+            </a>
+            <a class="desk-proj" href="https://github.com/Linmord/fanqie-desktop-enhanced" target="_blank" rel="noopener">
+              <span class="dp-name">番茄小说桌面版</span><span class="dp-meta">TS · ★1</span>
+            </a>
+          </div>
+          <div class="desk-navs">
+            <a href="#writing" data-go-view="writing" class="desk-nav-link">手札</a>
+            <a href="#friends" data-go-view="friends" class="desk-nav-link">友链</a>
+            <a href="#about" data-go-view="about" class="desk-nav-link">关于</a>
+            <a href="https://github.com/Linmord" target="_blank" rel="noopener" class="desk-nav-link">GitHub</a>
+          </div>
+          <button id="persona-flip-btn" class="desk-flip-btn" type="button" aria-label="切换白天干活与深夜抱鲨鱼人格">
+            <span class="pk-light">现在：☀ 白天干活 · 切到深夜抱鲨鱼</span>
+            <span class="pk-dark">现在：☾ 深夜抱鲨鱼 · 回到白天干活</span>
           </button>
+          <span id="persona-flip-hint" hidden></span>
         </div>
+
         <div id="home-quote-box" class="home-quote-box">
           <div class="quote-rule" aria-hidden="true"></div>
           <p id="home-quote" class="home-quote" title="点击换一句"></p>
@@ -149,6 +174,7 @@
   <script src="friends.js?v=1"></script>
   <script src="flow.js?v=1"></script>
   <script src="sky.js?v=2"></script>
+  <script src="desk.js?v=1"></script>
   <script src="app.js?v=art1"></script>
 </body>
 </html>
