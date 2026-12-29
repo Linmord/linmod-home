@@ -14,7 +14,6 @@
   const EMAIL = "w2638301509@gmail.com";
   const GITHUB = "https://github.com/Linmord";
   const X_URL = "https://x.com/AiTsukixiaolin";
-  const BLOG_URL = "https://linmod.de";
   const SKILLS = "Linux · Network & DNS · PowerShell · Python · JavaScript · Go · Flutter · Three.js";
   const MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
@@ -247,7 +246,7 @@
       topics: ["code", "moon"],
       date: "2026-12-12",
       sortDate: "2026.12.12",
-      stars: 50,
+      stars: 52,
       url: "https://github.com/Linmord/ypm-plugin-lingaiyuelx",
       quote: {
         zh: "把散落各处的歌单，重新缝回同一个播放器。",
@@ -1148,7 +1147,6 @@
       const rows = [
         { label: d.linkLabels.github, text: "@Linmord", href: GITHUB, external: true },
         { label: d.linkLabels.x, text: "@AiTsukixiaolin", href: X_URL, external: true },
-        { label: d.linkLabels.blog, text: "linmod.de", href: BLOG_URL, external: true },
         { label: d.linkLabels.email, text: EMAIL, href: "mailto:" + EMAIL, external: false, copy: true }
       ];
       for (let r = 0; r < rows.length; r++) {
