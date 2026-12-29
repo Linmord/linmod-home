@@ -4,17 +4,6 @@
  */
 window.FRIENDS_DATA = [
   {
-    name: "爱月的小站 · linmod.de",
-    url: "https://linmod.de",
-    initial: "月",
-    color: "#ffd7c4",
-    desc: {
-      zh: "我的自留地与博客，放着更长一些的文字和日常记录。",
-      en: "My own little plot on the web — longer notes and daily logs.",
-      ja: "私の小さな自留地。長い文章と日常の記録置き場。"
-    }
-  },
-  {
     name: "LINUX DO",
     url: "https://linux.do",
     initial: "L",
