@@ -148,7 +148,7 @@
   }
 
   function applyPresence(d, forceNoAnim) {
-    var valid = !!(d && d.online && d.app && (Date.now() - (d.ts || 0) < 12 * 60 * 1000));
+    var valid = !!(d && d.online && d.app && (Date.now() - (d.ts || 0) < 90 * 1000));
     if (valid) {
       var appKey = (d.app || '') + '|' + (d.process || '');
       var sig = appKey + '||' + (d.title || '');
@@ -190,13 +190,13 @@
             .then(function (d) {
         applyPresence(d, false);
         // schedule next poll normally (10s)
-        scheduleNext(10000);
+        scheduleNext(3500);
       })
       .catch(function () {
         // network unreachable: keep last state until stale (>12min handled inside applyPresence on next successful poll);
         // if we never had data, keep offline state; retry slightly slower (20s)
         if (!onlineNow) applyPresence({ online: false }, true);
-        scheduleNext(20000);
+        scheduleNext(8000);
       });
   }
 
@@ -204,7 +204,7 @@
     if (pollTimer) clearTimeout(pollTimer);
     pollTimer = setTimeout(function () {
       if (!document.hidden) pollPresence();
-      else scheduleNext(15000);
+      else scheduleNext(8000);
     }, ms);
   }
 
@@ -242,9 +242,9 @@
     fetchPresence()
             .then(function (d) {
         applyPresence(d, true); // first load no flip animation
-        scheduleNext(10000);
+        scheduleNext(3500);
       })
-      .catch(function () { scheduleNext(15000); });
+      .catch(function () { scheduleNext(8000); });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
