@@ -3849,3 +3849,6 @@ body[data-theme="night"] .loader-cn-sub { color: rgba(210, 225, 255, 0.6); }
 
 /* 桌面端新加的移动端交互容器默认隐藏 */
 #m-touch-fx, #m-fortune-btn, #m-fortune-card { display: none !important; }
+
+#loader .loader-card { flex-direction: column !important; justify-content: center !important; align-items: center !important; }
+.loader-cn-sub { width: 100%; text-align: center; margin-top: 16px; }
