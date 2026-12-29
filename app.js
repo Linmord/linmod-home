@@ -456,7 +456,7 @@
   let friendsCopyBound = false;
   let personaFlipBound = false;
   let flowBurstBound = false;
-  const MY_LINK_INFO = "名称：AiTsuki · 爱月\n链接：https://linmod.ee.cd/\n简介：小林在月光下写代码的小站。";
+  const MY_LINK_INFO = "名称：AiTsuki · 爱月\n链接：https://linmod.ee.cd/\n简介：小林的碎碎念，记一天是一天。";
   let flowItemsById = {};
   let viewEls = {};
   let navEls = [];
