@@ -39,7 +39,13 @@
   }
 
   function fetchStars() {
-    fetch('https://aitsuki-presence.w2638301509.workers.dev/stars', { signal: AbortSignal.timeout(9000) })
+    var urls = ['/api/stars', 'https://aitsuki-presence.w2638301509.workers.dev/stars'];
+    function tryFetch(i) {
+      return fetch(urls[i] + '?_=' + Date.now(), { signal: AbortSignal.timeout(9000), cache: 'no-store' })
+        .then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); })
+        .catch(function (e) { if (i + 1 < urls.length) return tryFetch(i + 1); throw e; });
+    }
+    tryFetch(0)
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) {
         if (j && j.repos) {

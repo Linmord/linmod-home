@@ -1,6 +1,15 @@
 /* desk.js — AiTsuki 首屏工作台：实时前台软件组件 + 三语适配 + 时钟与快捷跳转 */
 (function () {
-  var PRESENCE_URL = 'https://aitsuki-presence.w2638301509.workers.dev/presence';
+  var PRESENCE_URLS = ['/api/presence', 'https://aitsuki-presence.w2638301509.workers.dev/presence'];
+
+  function fetchPresence() {
+    function tryAt(i) {
+      return fetch(PRESENCE_URLS[i] + '?_=' + Date.now(), { cache: 'no-store', mode: 'cors' })
+        .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+        .catch(function (err) { if (i + 1 < PRESENCE_URLS.length) return tryAt(i + 1); throw err; });
+    }
+    return tryAt(0);
+  }
 
   var I18N = {
     zh: {
@@ -177,9 +186,8 @@
 
   var pollTimer = null;
   function pollPresence() {
-    fetch(PRESENCE_URL + '?_=' + Date.now(), { cache: 'no-store', mode: 'cors' })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) {
+    fetchPresence()
+            .then(function (d) {
         applyPresence(d, false);
         // schedule next poll normally (10s)
         scheduleNext(10000);
@@ -231,9 +239,8 @@
     }
 
     // Initial fetch then loop
-    fetch(PRESENCE_URL + '?_=' + Date.now(), { cache: 'no-store', mode: 'cors' })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) {
+    fetchPresence()
+            .then(function (d) {
         applyPresence(d, true); // first load no flip animation
         scheduleNext(10000);
       })

@@ -37,7 +37,7 @@
     {
       id: 4, name: "一笔流光", en: "Stroke & Ink", tone: "light", tags: ["手绘", "文艺"],
       desc: "细金橘曲线一笔画成圆弧，名字如墨迹依次晕开",
-      html: '<div class="s04-stage"><svg viewBox="0 0 420 170" class="s04-svg"><defs><linearGradient id="g04" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff9c73" stop-opacity="0"/><stop offset="0.2" stop-color="#ff8a65"/><stop offset="0.8" stop-color="#e5677f"/><stop offset="1" stop-color="#e5677f" stop-opacity="0"/></linearGradient></defs><path d="M16 112 C92 34, 148 26, 210 62 C268 95, 318 96, 404 42" fill="none" stroke="url(#g04)" stroke-width="2.6" stroke-linecap="round"/><path d="M44 128 C132 96, 264 96, 376 118" fill="none" stroke="url(#g04)" stroke-width="1.6" stroke-linecap="round" style="animation-delay:.25s"/></svg><div class="s04-title ls-title ls-kai">' + kaiChars("s04-ch") + '</div><div class="s04-en">AiTsuki · Lin</div></div>'
+      html: '<div class="s04-stage"><svg viewBox="0 0 420 170" class="s04-svg"><defs><linearGradient id="g04" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff9c73" stop-opacity="0"/><stop offset="0.2" stop-color="#ff8a65"/><stop offset="0.8" stop-color="#e5677f"/><stop offset="1" stop-color="#e5677f" stop-opacity="0"/></linearGradient><linearGradient id="g04n" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8cc8ff" stop-opacity="0"/><stop offset="0.2" stop-color="#8cc8ff"/><stop offset="0.75" stop-color="#ffd39b"/><stop offset="1" stop-color="#ff9d7e" stop-opacity="0"/></linearGradient></defs><g class="s04-day-art"><path d="M16 112 C92 34, 148 26, 210 62 C268 95, 318 96, 404 42" fill="none" stroke="url(#g04)" stroke-width="2.6" stroke-linecap="round"/><path d="M44 128 C132 96, 264 96, 376 118" fill="none" stroke="url(#g04)" stroke-width="1.6" stroke-linecap="round" style="animation-delay:.25s"/></g><g class="s04-night-art"><path d="M16 112 C92 34, 148 26, 210 62 C268 95, 318 96, 404 42" fill="none" stroke="url(#g04n)" stroke-width="2.6" stroke-linecap="round"/><path d="M44 128 C132 96, 264 96, 376 118" fill="none" stroke="url(#g04n)" stroke-width="1.6" stroke-linecap="round" style="animation-delay:.25s"/></g></svg><div class="s04-title ls-title ls-kai">' + kaiChars("s04-ch") + '</div><div class="s04-en">AiTsuki · Lin</div></div>'
     },
     // 05 终端 whoami（暗）
     {
@@ -398,6 +398,26 @@
 @keyframes s20burst { 0% { transform: scale(.45) rotate(-18deg); opacity: 0; } 20%,38% { transform: scale(1) rotate(0deg); opacity: 1; } 64%,100% { transform: scale(1.28) rotate(0deg); opacity: .16; } }
 @keyframes s20t { 0%,44% { opacity: 0; transform: scale(.9); } 62%,100% { opacity: 1; transform: scale(1); } }
 @media (max-width: 480px) { #loader.l-skin .ls-stage { transform: scale(0.8); } .s15-stage, .s07-stage, .s19-stage { transform: none; } .s07-title { font-size: 34px; } .s19-title { font-size: 30px; } }
+
+/* 04 一笔流光 · 暗色适配 */
+.s04-night-art { display: none; }
+#loader.l-skin-4 { background: var(--ls-bg) !important; }
+body[data-theme="night"] #loader.l-skin-4 {
+  --ls-bg: radial-gradient(circle at 50% 42%, #1a2f58 0%, #0d1c3b 52%, #071124 100%) !important;
+}
+body[data-theme="night"] #loader.l-skin-4 .s04-day-art { display: none; }
+body[data-theme="night"] #loader.l-skin-4 .s04-night-art { display: block; }
+body[data-theme="night"] #loader.l-skin-4 .s04-svg path { filter: drop-shadow(0 0 10px rgba(140,200,255,.35)); }
+body[data-theme="night"] #loader.l-skin-4 .s04-title { color: #f3f0ff; text-shadow: 0 4px 26px rgba(130,190,255,.22); }
+body[data-theme="night"] #loader.l-skin-4 .s04-en { color: #9cc9ff; }
+body[data-theme="night"] #loader.l-skin-4 .s04-stage::before {
+  content: ""; position: absolute; width: 320px; height: 320px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,190,140,.08) 0%, rgba(130,185,255,.06) 42%, transparent 70%); pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body[data-theme="night"] #loader.l-skin-4 .s04-stage::before { animation: s04aura 4.4s ease infinite; }
+}
+@keyframes s04aura { 0% { opacity: .3; transform: scale(.85); } 40%,100% { opacity: 1; transform: scale(1.05); } }
 `;
 
   // 预生成 16 的 5x7 点阵字母 AIYUE
@@ -468,7 +488,7 @@
     }
   }
 
-  root.LoaderSkins = { list: SKINS, css: CSS, mount: mount, ensureCss: ensureCss, DEFAULT_SKIN: 0 };
+  root.LoaderSkins = { list: SKINS, css: CSS, mount: mount, ensureCss: ensureCss, DEFAULT_SKIN: 4 };
 
   // 自动作用于真实主页 #loader
   function bootOnPage() {
