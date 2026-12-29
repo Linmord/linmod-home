@@ -521,7 +521,7 @@
     for (let i = 0; i < list.length; i++) {
       const item = list[i];
       if (!item || typeof item !== "object") continue;
-      const name = item.name || "";
+      const name = (state.lang === "en" && item.nameEn) ? item.nameEn : (item.name || "");
       const url = item.url || "#";
       const initial = item.initial || name.charAt(0) || "·";
       const desc = item.desc || {};
@@ -2014,6 +2014,7 @@
     if (THEMES.indexOf(theme) === -1) theme = "day";
     state.theme = theme;
     document.body.dataset.theme = theme;
+    try { localStorage.setItem('aiyuki-theme', theme); } catch (e) {}
     const buttons = $$(".theme-btn[data-theme]");
     for (let i = 0; i < buttons.length; i++) {
       const active = buttons[i].dataset.theme === theme;
@@ -2298,8 +2299,10 @@
     try {
       const initialLang = document.body.dataset.lang;
       state.lang = LANG_ORDER.indexOf(initialLang) !== -1 ? initialLang : "zh";
-      const initialTheme = document.body.dataset.theme;
+      let initialTheme = document.body.dataset.theme;
+      try { const savedT = localStorage.getItem('aiyuki-theme'); if (savedT) initialTheme = savedT; } catch (e) {}
       state.theme = THEMES.indexOf(initialTheme) !== -1 ? initialTheme : "day";
+      document.body.dataset.theme = state.theme;
     } catch (e) {
       state.lang = "zh";
       state.theme = "day";

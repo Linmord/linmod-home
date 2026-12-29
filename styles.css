@@ -3806,3 +3806,22 @@ body[data-theme="night"] .now-title { color: rgba(196, 220, 255, 0.80); }
   body.on-home .ambient-bg { background: #fff1e8 !important; }
   body.on-home[data-theme="night"] .ambient-bg { background: #071026 !important; }
 }
+
+/* Loader typography refresh: clean modern sans-serif, balanced spacing */
+.loader-cn-name {
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif !important;
+  font-weight: 500 !important;
+  font-size: 34px !important;
+  letter-spacing: 6px !important;
+  padding-left: 6px !important;
+  color: #3b2d36 !important;
+  line-height: 1.4 !important;
+}
+body[data-theme="night"] .loader-cn-name { color: #eef4ff !important; }
+.loader-cn-name span { filter: none !important; animation: lcnSoftIn .7s cubic-bezier(.2,.8,.2,1) both !important; }
+@keyframes lcnSoftIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+.loader-cn-sub {
+  font-family: Georgia, serif !important; font-size: 10px !important; letter-spacing: 2.6px !important;
+  color: #a3868e !important; margin-top: 10px !important; text-align: center; width: auto !important;
+}
+.loader-cn-sub::after { content: ""; display: block; width: 28px; height: 2px; border-radius: 2px; background: #eb6f4d; margin: 10px auto 0; opacity: .7; }
