@@ -741,6 +741,10 @@
       body.classList.remove("is-booting");
     }
     if (canvas) drawPixelLogo(canvas, { color: "#2a3336", reveal: reducedMotion ? 1 : 0 });
+    if (window.__loaderHold) {
+      body.classList.remove("is-booting");
+      return;
+    }
     const duration = reducedMotion ? 1 : 850;
     const start = nowMs();
     function step() {
@@ -755,7 +759,7 @@
     } else if (canvas) {
       drawPixelLogo(canvas, { color: "#2a3336", reveal: 1 });
     }
-    window.setTimeout(finishBoot, reducedMotion ? 650 : 1550);
+    window.setTimeout(finishBoot, reducedMotion ? 650 : (window.__loaderSkinActive ? 2350 : 1550));
   }
 
   /* ============================================================
@@ -2023,7 +2027,7 @@
     if (THEMES.indexOf(theme) === -1) theme = "day";
     state.theme = theme;
     document.body.dataset.theme = theme;
-    try { localStorage.setItem('aiyuki-theme', theme); } catch (e) {}
+    if (!initial) { try { localStorage.setItem('aiyuki-theme-pref', theme); } catch (e) {} }
     const buttons = $$(".theme-btn[data-theme]");
     for (let i = 0; i < buttons.length; i++) {
       const active = buttons[i].dataset.theme === theme;
@@ -2308,8 +2312,16 @@
     try {
       const initialLang = document.body.dataset.lang;
       state.lang = LANG_ORDER.indexOf(initialLang) !== -1 ? initialLang : "zh";
-      let initialTheme = document.body.dataset.theme;
-      try { const savedT = localStorage.getItem('aiyuki-theme'); if (savedT) initialTheme = savedT; } catch (e) {}
+      let initialTheme = null;
+      try {
+        localStorage.removeItem('aiyuki-theme');
+        const savedT = localStorage.getItem('aiyuki-theme-pref');
+        if (savedT === 'day' || savedT === 'night') initialTheme = savedT;
+      } catch (e) {}
+      if (!initialTheme) {
+        const hr = new Date().getHours();
+        initialTheme = (hr >= 7 && hr < 19) ? "day" : "night";
+      }
       state.theme = THEMES.indexOf(initialTheme) !== -1 ? initialTheme : "day";
       document.body.dataset.theme = state.theme;
     } catch (e) {
