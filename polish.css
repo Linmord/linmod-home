@@ -218,3 +218,5 @@ body[data-theme="night"] .loader-cn-name { color: #eef4ff; }
     filter: none !important; opacity: 1 !important;
   }
 }
+
+#now-dot.is-away, .now-dot.is-away { background: #ffb45e !important; box-shadow: 0 0 10px rgba(255, 180, 94, .65) !important; }

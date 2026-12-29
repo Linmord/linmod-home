@@ -24,6 +24,7 @@
       navAbout: '关于',
       navGithub: 'GitHub',
       running: '正在运行中',
+      awayApp: '离开中',
       offlineApp: '暂时不在线',
       offlineSub: '离开电脑休息中，稍后再来看看'
     },
@@ -39,6 +40,7 @@
       navAbout: 'About',
       navGithub: 'GitHub',
       running: 'Running right now',
+      awayApp: 'Away for now',
       offlineApp: 'Away for a bit',
       offlineSub: 'Stepping away from the screen'
     },
@@ -54,6 +56,7 @@
       navAbout: '概要',
       navGithub: 'GitHub',
       running: '起動中です',
+      awayApp: 'お出かけ中',
       offlineApp: '一時離席中',
       offlineSub: '画面の前を離れています'
     }
@@ -99,7 +102,18 @@
       // full title on hover (or app name when title hidden for privacy)
       titleEl.setAttribute('title', rawTitle || t.running);
       appEl.setAttribute('title', currentData.app || '');
-      if (dotEl) dotEl.classList.add('is-online');
+      if (dotEl) { dotEl.classList.add('is-online'); dotEl.classList.remove('is-away'); }
+
+      if (currentData.away) {
+        appEl.textContent = t.awayApp || '离开中';
+        var awayTitle = (currentData.title || '').trim() || t.offlineSub;
+        titleEl.textContent = awayTitle;
+        titleEl.setAttribute('title', awayTitle);
+        iconEl.hidden = true;
+        if (fbEl) { fbEl.style.display = 'flex'; fbEl.textContent = '☾'; }
+        if (dotEl) { dotEl.classList.remove('is-online'); dotEl.classList.add('is-away'); }
+        return;
+      }
 
       var ic = currentData.icon || '';
       if (ic) {
@@ -119,7 +133,7 @@
       titleEl.setAttribute('title', t.offlineSub);
       iconEl.hidden = true;
       if (fbEl) { fbEl.style.display = 'flex'; fbEl.textContent = '☾'; }
-      if (dotEl) dotEl.classList.remove('is-online');
+      if (dotEl) { dotEl.classList.remove('is-online'); dotEl.classList.remove('is-away'); }
     }
   }
 
@@ -148,9 +162,9 @@
   }
 
   function applyPresence(d, forceNoAnim) {
-    var valid = !!(d && d.online && d.app && (Date.now() - (d.ts || 0) < 90 * 1000));
+    var valid = !!(d && ((d.away && d.online) || (d.online && d.app && (Date.now() - (d.ts || 0) < 90 * 1000))));
     if (valid) {
-      var appKey = (d.app || '') + '|' + (d.process || '');
+      var appKey = (d.away ? 'AWAY|' : '') + (d.app || '') + '|' + (d.process || '');
       var sig = appKey + '||' + (d.title || '');
       if (sig === lastStateSig) return; // nothing changed
 
