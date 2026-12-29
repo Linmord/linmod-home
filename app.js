@@ -534,6 +534,18 @@
       const avatar = createEl("div", "friend-avatar", initial);
       avatar.style.background = item.color || "#f5c6a5";
       avatar.style.color = "#3b2833";
+      if (item.image) {
+        const img = document.createElement("img");
+        img.className = "friend-avatar-img";
+        img.alt = "";
+        img.decoding = "async";
+        img.referrerPolicy = "no-referrer";
+        img.addEventListener("load", function () { img.classList.add("is-loaded"); });
+        img.addEventListener("error", function () { img.remove(); });
+        avatar.appendChild(img);
+        const targetSrc = item.image;
+        setTimeout(function () { img.src = targetSrc; }, 600 + Math.random() * 600);
+      }
       card.appendChild(avatar);
 
       const info = createEl("div", "friend-info");

@@ -89,34 +89,26 @@
   var isSkyDocked = false;
 
   function syncSkyCanvas() {
-    var isMobile = window.innerWidth <= 820;
-    var inSky = document.body.classList.contains('in-sky-view') && isMobile;
+    var inSky = document.body.classList.contains('in-sky-view');
     var c = document.getElementById('flow-canvas');
+    var gp = document.getElementById('glass-panel');
     if (!c) return;
+    c.classList.remove('m-sky-fixed', 'sky-canvas-docked');
+    document.body.classList.remove('sky-docked');
 
-    if (inSky && !isSkyDocked) {
-      flowCanvasOrigParent = c.parentElement;
-      flowCanvasOrigNext = c.nextSibling;
-      document.body.appendChild(c);
+    // Keep canvas inside #glass-panel as its first child (bottom of local stacking)
+    if (gp && c.parentElement !== gp) {
+      gp.insertBefore(c, gp.firstChild);
+    }
+    if (inSky) {
       c.classList.add('m-sky-fixed');
-      isSkyDocked = true;
-      requestAnimationFrame(function () { window.dispatchEvent(new Event('resize')); });
-      setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 200);
-      // Ensure flow field is running at full presence
       if (window.FlowField) {
         window.FlowField.setPaused && window.FlowField.setPaused(false);
         window.FlowField.setPresence && window.FlowField.setPresence(1);
       }
-    } else if (!inSky && isSkyDocked) {
-      c.classList.remove('m-sky-fixed');
-      if (flowCanvasOrigParent) {
-        if (flowCanvasOrigNext && flowCanvasOrigNext.parentElement === flowCanvasOrigParent) {
-          flowCanvasOrigParent.insertBefore(c, flowCanvasOrigNext);
-        } else {
-          flowCanvasOrigParent.insertBefore(c, flowCanvasOrigParent.firstChild);
-        }
-      }
-      isSkyDocked = false;
+      requestAnimationFrame(function () { window.dispatchEvent(new Event('resize')); });
+      setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 160);
+    } else {
       window.dispatchEvent(new Event('resize'));
     }
   }

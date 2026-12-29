@@ -1,0 +1,332 @@
+/* polish.css — 最终视觉润色层（全站最后加载，优先级最高，避免旧规则互相覆盖） */
+
+/* ==================== 1. PC 端首屏插画柔纱遮罩 ==================== */
+@media (min-width: 821px) {
+  body.on-home #view-home::before {
+    content: "";
+    position: absolute !important;
+    inset: 0 !important;
+    z-index: 5 !important;
+    pointer-events: none !important;
+    background:
+      radial-gradient(ellipse at 50% 50%, rgba(255, 245, 238, 0.08) 0%, rgba(255, 243, 234, 0.28) 100%),
+      linear-gradient(180deg, rgba(255, 244, 236, 0.20) 0%, rgba(255, 244, 236, 0.12) 50%, rgba(255, 242, 232, 0.30) 100%) !important;
+  }
+  body[data-theme="night"].on-home #view-home::before {
+    background:
+      radial-gradient(ellipse at 50% 50%, rgba(8, 18, 40, 0.12) 0%, rgba(8, 18, 40, 0.36) 100%),
+      linear-gradient(180deg, rgba(8, 18, 40, 0.28) 0%, rgba(8, 18, 40, 0.20) 50%, rgba(8, 18, 40, 0.36) 100%) !important;
+  }
+}
+
+/* ==================== 2. Sky 画布与诗句卡的正确层序（绝不遮挡标签） ==================== */
+#flow-canvas.sky-canvas-docked {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  z-index: 1 !important;
+  pointer-events: none !important;
+  display: block !important;
+  opacity: 0.82 !important;
+}
+body.sky-docked {
+  background: #fff5ef;
+}
+body[data-theme="night"].sky-docked {
+  background: #0b1830;
+}
+body.sky-docked .ambient-bg {
+  z-index: 0 !important;
+}
+body.sky-docked .stage,
+body.sky-docked .page-shell,
+body.sky-docked #glass-panel {
+  position: relative !important;
+  z-index: 2 !important;
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+body.sky-docked #glass-panel::before,
+body.sky-docked #glass-panel::after {
+  display: none !important;
+}
+body.sky-docked #view-sky.is-active {
+  z-index: 10 !important;
+  background: transparent !important;
+}
+
+/* 诗句卡自带清晰磨砂玻璃底衬（光/暗分明，文字清楚） */
+body #view-sky .sky-copy {
+  background: rgba(255, 249, 244, 0.86) !important;
+  border: 1px solid rgba(255, 255, 255, 0.75) !important;
+  box-shadow: 0 14px 40px rgba(150, 90, 70, 0.14) !important;
+  backdrop-filter: blur(22px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(150%) !important;
+}
+body[data-theme="night"] #view-sky .sky-copy {
+  background: rgba(20, 38, 76, 0.84) !important;
+  border-color: rgba(135, 185, 255, 0.28) !important;
+  box-shadow: 0 16px 44px rgba(3, 10, 28, 0.36) !important;
+}
+body #view-sky #sky-date,
+body #view-sky .sky-copy #sky-date {
+  color: #3e1d2a !important;
+}
+body[data-theme="night"] #view-sky #sky-date,
+body[data-theme="night"] #view-sky .sky-copy #sky-date {
+  color: #f4f8ff !important;
+}
+body #view-sky #sky-desc { color: #6b4c58 !important; }
+body[data-theme="night"] #view-sky #sky-desc { color: #cfe2ff !important; }
+
+/* ==================== 3. 移动端雾蓝暗色背景 + 组件玻璃质感 ==================== */
+@media (max-width: 820px) {
+  /* 移动端手札/友链/关于采用雾蓝柔和渐变背景（不再实蓝） */
+  body[data-theme="night"] #view-writing.is-active,
+  body[data-theme="night"] #view-friends.is-active,
+  body[data-theme="night"] #view-about.is-active {
+    background:
+      radial-gradient(ellipse at 18% 12%, rgba(116, 154, 205, 0.24) 0%, rgba(116, 154, 205, 0) 58%),
+      radial-gradient(ellipse at 86% 74%, rgba(98, 128, 184, 0.22) 0%, rgba(98, 128, 184, 0) 56%),
+      linear-gradient(180deg, #1e2f48 0%, #1c2b43 48%, #19283d 100%) !important;
+  }
+  /* 移动端顶栏与底部 Tab 栏适配雾蓝玻璃 */
+  body[data-theme="night"] #m-topbar {
+    background: rgba(28, 44, 70, 0.78) !important;
+    border-bottom-color: rgba(160, 195, 245, 0.12) !important;
+    backdrop-filter: blur(22px) saturate(140%) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(140%) !important;
+  }
+  body[data-theme="night"] #m-tabbar {
+    background: rgba(28, 45, 72, 0.82) !important;
+    border-color: rgba(160, 200, 255, 0.20) !important;
+    box-shadow: 0 10px 32px rgba(6, 14, 30, 0.32) !important;
+  }
+
+  /* 手札卡片：光面奶白玻璃、暗面雾蓝玻璃 */
+  #view-writing .w-entry {
+    background: rgba(255, 253, 251, 0.72) !important;
+    backdrop-filter: blur(20px) saturate(150%) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(150%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.78) !important;
+    box-shadow: 0 8px 26px rgba(170, 105, 85, 0.08) !important;
+  }
+  body[data-theme="night"] #view-writing .w-entry {
+    background: rgba(54, 78, 118, 0.42) !important;
+    backdrop-filter: blur(22px) saturate(140%) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(140%) !important;
+    border-color: rgba(170, 205, 255, 0.18) !important;
+    box-shadow: 0 8px 26px rgba(10, 20, 40, 0.20) !important;
+  }
+  body[data-theme="night"] #view-writing .w-entry-title { color: #f5f9ff !important; }
+  body[data-theme="night"] #view-writing .w-entry-quote { color: #c6dcff !important; }
+
+  /* 友链卡片与交换友链卡玻璃感 */
+  #view-friends .friend-card {
+    background: rgba(255, 253, 251, 0.70) !important;
+    backdrop-filter: blur(20px) saturate(150%) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(150%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.8) !important;
+    box-shadow: 0 8px 24px rgba(170, 105, 85, 0.07) !important;
+  }
+  body[data-theme="night"] #view-friends .friend-card {
+    background: rgba(54, 78, 118, 0.40) !important;
+    border-color: rgba(170, 205, 255, 0.18) !important;
+    box-shadow: 0 8px 24px rgba(10, 20, 40, 0.20) !important;
+  }
+  #view-friends .friend-apply {
+    background: rgba(255, 253, 251, 0.74) !important;
+    backdrop-filter: blur(20px) !important;
+  }
+  body[data-theme="night"] #view-friends .friend-apply {
+    background: rgba(54, 78, 118, 0.42) !important;
+    border-color: rgba(170, 205, 255, 0.18) !important;
+  }
+
+  /* 筛选胶囊暗色雾蓝玻璃适配 */
+  body[data-theme="night"] #view-writing #topic-bar button {
+    background: rgba(58, 84, 128, 0.40) !important;
+    border-color: rgba(165, 200, 255, 0.20) !important;
+    color: #d2e4ff !important;
+    border-radius: 999px !important;
+  }
+  body[data-theme="night"] #view-writing #topic-bar button.active {
+    background: rgba(115, 172, 255, 0.85) !important;
+    color: #ffffff !important;
+    border-color: rgba(145, 195, 255, 0.9) !important;
+    border-radius: 999px !important;
+  }
+
+  /* 关于页链接行区域玻璃容器包裹感（给链接行加柔和玻璃底） */
+  body[data-theme="night"] #view-about .link-row {
+    background: rgba(54, 78, 118, 0.34);
+    margin-bottom: 10px;
+    padding: 12px 16px !important;
+    border-radius: 14px;
+    border: 1px solid rgba(170, 205, 255, 0.14);
+  }
+  #view-about .link-row {
+    background: rgba(255, 255, 255, 0.55);
+    margin-bottom: 10px;
+    padding: 12px 16px !important;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.7);
+  }
+
+  /* 暗色全屏阅读器：雾蓝纸感底 + 适配暗色的玻璃返回按钮 */
+  html body[data-theme="night"] #glass-panel #essay-reader,
+  html body[data-theme="night"] #essay-reader {
+    background:
+      radial-gradient(ellipse at 20% 10%, rgba(105, 142, 196, 0.18) 0%, transparent 55%),
+      linear-gradient(180deg, #1b2c46 0%, #182740 100%) !important;
+    color: #edf4ff !important;
+  }
+  html body[data-theme="night"] #essay-reader::before {
+    background: linear-gradient(180deg, rgba(27, 44, 70, 0.97) 0%, rgba(27, 44, 70, 0.85) 62%, rgba(27, 44, 70, 0) 100%) !important;
+  }
+  html body[data-theme="night"] #glass-panel #essay-reader #reader-close,
+  html body[data-theme="night"] #essay-reader #reader-close {
+    background: rgba(62, 90, 136, 0.72) !important;
+    color: #f0f6ff !important;
+    border: 1px solid rgba(175, 210, 255, 0.34) !important;
+    box-shadow: 0 6px 20px rgba(6, 14, 30, 0.28) !important;
+    backdrop-filter: blur(18px) !important;
+  }
+  html body[data-theme="night"] #essay-reader #reader-close svg {
+    stroke: #f0f6ff !important;
+  }
+}
+
+.friend-avatar { position: relative; overflow: hidden; }
+.friend-avatar-img { position: absolute; inset: 0; width: 100% !important; height: 100% !important; object-fit: cover; border-radius: inherit; display: block; }
+
+/* ==================== Sky 视图最终定位与裁剪修复（最高优先级） ==================== */
+body.sky-docked .stage {
+  position: static !important;
+  width: 0 !important;
+  height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+body.sky-docked .page-shell {
+  position: static !important;
+  width: 100% !important;
+  height: 0 !important;
+}
+body.sky-docked #glass-panel {
+  position: static !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  z-index: auto !important;
+  transform: none !important;
+  filter: none !important;
+}
+body.sky-docked #view-sky.is-active {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  min-height: 0 !important;
+  inset: 0 !important;
+  transform: none !important;
+  filter: none !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  background: transparent !important;
+  overflow: visible !important;
+  z-index: 5 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+body.sky-docked #view-sky .sky-copy {
+  position: absolute !important;
+  left: 5% !important;
+  right: auto !important;
+  bottom: 80px !important;
+  top: auto !important;
+  max-width: min(420px, 56%) !important;
+}
+@media (max-width: 820px) {
+  body.sky-docked #view-sky .sky-copy {
+    left: 14px !important;
+    right: 14px !important;
+    max-width: none !important;
+    bottom: 84px !important;
+  }
+}
+body.sky-docked #flow-canvas.sky-canvas-docked {
+  position: fixed !important;
+  top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  z-index: 1 !important;
+  opacity: 0.85 !important;
+}
+body.sky-docked .ambient-bg {
+  z-index: 0 !important;
+}
+
+/* ===== Sky 最终干净层序：画布在 #glass-panel 内最底层，星空视图在上层 ===== */
+@media (min-width: 1px) {
+  body.in-sky-view #glass-panel {
+    position: fixed !important;
+    top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    transform: none !important;
+    filter: none !important;
+    overflow: visible !important;
+    isolation: auto !important;
+    z-index: 2 !important;
+  }
+  body.in-sky-view #flow-canvas.m-sky-fixed {
+    position: fixed !important;
+    top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    z-index: 0 !important;
+    opacity: 0.85 !important;
+    pointer-events: none !important;
+    display: block !important;
+  }
+  body.in-sky-view #view-sky.is-active {
+    position: fixed !important;
+    top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+    z-index: 10 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    background: transparent !important;
+    transform: none !important;
+    filter: none !important;
+    overflow: visible !important;
+  }
+}
+
+.friend-avatar-img { opacity: 0; transition: opacity .45s ease; }
+.friend-avatar-img.is-loaded { opacity: 1 !important; }
