@@ -9,7 +9,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="preload" href="assets/fonts/LXGWWenKai-Subset.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/cormorant-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=personaFinal1">
+  <link rel="stylesheet" href="styles.css?v=art2">
 </head>
 <body data-theme="day" data-lang="zh" class="on-home is-booting">
   <div class="ambient-bg" aria-hidden="true"></div>
@@ -53,16 +53,20 @@
       </header>
 
       <section id="view-home" class="view view-home is-active" data-view-section="home">
-        <div class="persona-card glass-panel">
-          <div class="persona-eyebrow">LIGHT &amp; SHADOW · 光与暗两面</div>
+        <div class="persona-art art-light" aria-hidden="true"></div>
+        <div class="persona-art art-dark" aria-hidden="true"></div>
+        <div class="persona-shade" aria-hidden="true"></div>
+        <div class="persona-plain">
+          <div class="persona-kicker"><span class="pk-light">THE LIGHT SIDE</span><span class="pk-dark">THE DARK SIDE</span></div>
           <h2 id="persona-title" class="persona-title">光之我</h2>
           <p id="persona-desc" class="persona-desc"></p>
           <button id="persona-flip-btn" class="persona-flip-btn" type="button" aria-label="切换光之我与暗之我">
-            <span class="persona-badge-icon" aria-hidden="true">☀</span>
+            <span class="pk-light">↔</span>
             <span id="persona-flip-hint">翻到暗之面看看 →</span>
           </button>
         </div>
         <div id="home-quote-box" class="home-quote-box">
+          <div class="quote-rule" aria-hidden="true"></div>
           <p id="home-quote" class="home-quote" title="点击换一句"></p>
           <div class="home-meta">
             <em id="home-title"></em>
@@ -145,6 +149,6 @@
   <script src="friends.js?v=1"></script>
   <script src="flow.js?v=1"></script>
   <script src="sky.js?v=2"></script>
-  <script src="app.js?v=persona3"></script>
+  <script src="app.js?v=art1"></script>
 </body>
 </html>
