@@ -194,7 +194,7 @@ void main() {
 
     var width = Math.max(1, canvas.clientWidth || root.innerWidth || 1);
     var height = Math.max(1, canvas.clientHeight || root.innerHeight || 1);
-    var pixelRatio = Math.min(root.devicePixelRatio || 1, 1.75);
+    var pixelRatio = Math.min(root.devicePixelRatio || 1, 1.25);
     renderer.setPixelRatio(pixelRatio);
     renderer.setSize(width, height, false);
 
@@ -206,7 +206,9 @@ void main() {
     var darkSmooth = 0.0;
     var targetPresence = 1.0;
     var presenceSmooth = 1.0;
-    var paused = false;
+    var paused = true;
+    var running = false;
+    var lastDrawAt = 0;
     var elapsed = 0.0;
     var lastFrame = 0.0;
 
@@ -230,7 +232,7 @@ void main() {
     var ribbonGroup = new THREE.Group();
     scene.add(ribbonGroup);
 
-    var ribbonGeometry = new THREE.PlaneGeometry(36, 17, 180, 90);
+    var ribbonGeometry = new THREE.PlaneGeometry(36, 17, 96, 48);
     var ribbonLayers = [
       { z: -13.0, x: 0.55, y: -0.35, rz: 0.085, seed: 4.17 },
       { z: -11.3, x: -0.75, y: 0.65, rz: -0.072, seed: 3.08 },
@@ -480,7 +482,7 @@ void main() {
     function resizeIfNeeded() {
       var cw = Math.max(1, canvas.clientWidth || root.innerWidth || 1);
       var ch = Math.max(1, canvas.clientHeight || root.innerHeight || 1);
-      var dpr = Math.min(root.devicePixelRatio || 1, 1.75);
+      var dpr = Math.min(root.devicePixelRatio || 1, 1.25);
       if (cw !== width || ch !== height || dpr !== pixelRatio) {
         width = cw;
         height = ch;
@@ -494,7 +496,6 @@ void main() {
 
     function update(dt) {
       elapsed += dt;
-      resizeIfNeeded();
 
       var kDark = 1.0 - Math.exp(-3.0 * dt);
       darkSmooth += (targetDark - darkSmooth) * kDark;
@@ -541,11 +542,21 @@ void main() {
     }
 
     function frame(now) {
+      if (paused) {
+        running = false;
+        lastFrame = 0;
+        return;
+      }
+      running = true;
       root.requestAnimationFrame(frame);
-      if (paused || doc.hidden) {
+      if (doc.hidden) {
         lastFrame = now;
         return;
       }
+      if (lastDrawAt && now - lastDrawAt < 30) {
+        return;
+      }
+      lastDrawAt = now;
 
       var dt = 1.0 / 60.0;
       if (lastFrame > 0.0) {
@@ -581,6 +592,12 @@ void main() {
       burstAt: burstAt,
       setPaused: function (p) {
         paused = !!p;
+        if (!paused && !running) {
+          running = true;
+          lastFrame = 0;
+          lastDrawAt = 0;
+          root.requestAnimationFrame(frame);
+        }
       }
     };
 
@@ -589,7 +606,7 @@ void main() {
     resizeIfNeeded();
     root.addEventListener('resize', resizeIfNeeded, { passive: true });
     root.addEventListener('pointermove', onPointerMove, { passive: true });
-    root.requestAnimationFrame(frame);
+    // Loop starts only when setPaused(false) is called by app router
 
     return api;
   }

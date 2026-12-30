@@ -1875,7 +1875,8 @@
     particles: [],
     dirty: true,
     ro: null,
-    time: 0
+    time: 0,
+    coveredByArt: false
   };
 
   function initSnow() {
@@ -2169,11 +2170,13 @@
     if (!target) {
       state.view = view;
       callFlow("setPresence", (view === "home" || view === "sky") ? 1 : 0.18);
+      callFlow("setPaused", view !== "sky");
       return;
     }
     const wasActive = target.classList.contains("is-active") && state.view === view;
     if (wasActive && !opts.initial) {
       if (!opts.fromHash) updateHash(view);
+      callFlow("setPaused", view !== "sky");
       return;
     }
     const initial = !!opts.initial;
@@ -2207,6 +2210,7 @@
     document.body.classList.toggle("on-home", view === "home");
     document.body.classList.toggle("in-sky-view", view === "sky");
     callFlow("setPresence", (view === "home" || view === "sky") ? 1 : 0.18);
+    callFlow("setPaused", view !== "sky");
     if (view === "friends") renderFriends();
     if (view === "sky") callAiyukiSky("enter", state.lang, state.theme);
     else callAiyukiSky("leave");
@@ -2223,7 +2227,8 @@
       else brandEl.removeAttribute("aria-current");
     }
     if (!opts.initial && !opts.fromHash) updateHash(view);
-    if (snow.canvas) snow.canvas.style.opacity = view === "home" ? "1" : "0";
+    snow.coveredByArt = view === "home" && !!document.querySelector("#view-home .persona-art");
+    if (snow.canvas) snow.canvas.style.opacity = (view === "home" && !snow.coveredByArt) ? "1" : "0";
     if (view === "home") {
       quoteHovered = false;
       scheduleQuote(12000);
@@ -2293,7 +2298,7 @@
       if (!isFinite(dt) || dt <= 0) return;
       if (dt > 0.05) dt = 0.05;
 
-      if (state.view === "home" && document.body.classList.contains("on-home")) {
+      if (state.view === "home" && document.body.classList.contains("on-home") && !snow.coveredByArt) {
         if (!reducedMotion) {
           if (snow.canvas) updateAndDrawSnow(dt);
         } else if (snow.dirty) {
