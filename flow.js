@@ -106,7 +106,8 @@ void main() {
       setMode: noop,
       setPresence: noop,
       burstAt: noop,
-      setPaused: noop
+      setPaused: noop,
+      snapshot: function () { return null; }
     };
   }
 
@@ -598,6 +599,10 @@ void main() {
           lastDrawAt = 0;
           root.requestAnimationFrame(frame);
         }
+      },
+      snapshot: function () {
+        renderer.render(scene, camera);
+        return canvas.toDataURL('image/png');
       }
     };
 
