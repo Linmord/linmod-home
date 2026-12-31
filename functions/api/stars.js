@@ -15,8 +15,8 @@ export async function onRequest(context) {
       headers: { ...cors, "Content-Type": "application/json; charset=utf-8", "X-Stars-Cache": r.headers.get("X-Stars-Cache") || "MISS" }
     });
   } catch (e) {
-    return new Response(JSON.stringify({ ok: true, repos: {
-      "Linmord/ypm-plugin-lingaiyuelx": { stars: 53, lang: "JavaScript" },
+    return new Response(JSON.stringify({ ok: false, error: "upstream_unreachable", repos: {
+      "Linmord/ypm-plugin-lingaiyuelx": { stars: 55, lang: "JavaScript" },
       "Linmord/teleai-maas-magpie-plugin": { stars: 3, lang: "JavaScript" },
       "Linmord/fanqie-desktop-enhanced": { stars: 1, lang: "TypeScript" }
     } }), { status: 200, headers: { ...cors, "Content-Type": "application/json; charset=utf-8" } });
