@@ -575,13 +575,42 @@ void main() {
       renderer.render(scene, camera);
     }
 
+    function setDarkTarget(mode) {
+      if (mode === 'dark') {
+        targetDark = 1.0;
+        return true;
+      }
+      if (mode === 'light') {
+        targetDark = 0.0;
+        return true;
+      }
+      return false;
+    }
+
+    function renderSyncFrame() {
+      // Snap the colour interpolation to the target and draw one frame immediately, so a paused
+      // FlowField (Friends/About views keep it paused) reflects the current theme colour instead
+      // of holding its last rendered frame forever.
+      darkSmooth = targetDark;
+      resizeIfNeeded();
+      update(0);
+      renderer.render(scene, camera);
+    }
+
     var api = {
       setMode: function (mode) {
-        if (mode === 'dark') {
-          targetDark = 1.0;
-        } else if (mode === 'light') {
-          targetDark = 0.0;
+        if (!setDarkTarget(mode)) {
+          return;
         }
+        if (paused) {
+          renderSyncFrame();
+        }
+      },
+      syncMode: function (mode) {
+        if (mode === 'dark' || mode === 'light') {
+          setDarkTarget(mode);
+        }
+        renderSyncFrame();
       },
       setPresence: function (p) {
         var value = Number(p);

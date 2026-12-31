@@ -2977,7 +2977,17 @@ var VenomThemeFX = (function () {
     function afterPlay() {
       try {
         const sky = document.body && document.body.classList.contains("in-sky-view");
-        if (window.FlowField && typeof window.FlowField.setPaused === "function") window.FlowField.setPaused(!sky);
+        const ff = window.FlowField;
+        if (!ff) return;
+        if (typeof ff.setPaused === "function") ff.setPaused(!sky);
+        // Match app.js router: FlowField stays paused on every non-Sky view. Force the paused
+        // canvas to redraw one frame aligned with body[data-theme], so no stale light/dark frame
+        // survives after the venom effect ends.
+        if (!sky) {
+          const mode = current() === DARK ? "dark" : "light";
+          if (typeof ff.syncMode === "function") ff.syncMode(mode);
+          else if (typeof ff.setMode === "function") ff.setMode(mode);
+        }
       } catch {}
     }
     
