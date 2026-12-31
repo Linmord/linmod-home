@@ -1,44 +1,53 @@
-/* GPG / OpenPGP card on About view (standalone, no edits to app.js/styles.css) */
+/* OpenPGP key section on About view — native About rows (standalone, no edits to app.js/styles.css) */
 (function () {
   "use strict";
 
   const FPR = "7CB17E11B5DD43B322D3AE94AFFC662568257C1E";
-  const FPR_PRETTY = FPR.replace(/(.{4})(?=.)/g, "$1 ").trim();
+  const FPR_PARTS = [FPR.slice(0, 20), FPR.slice(20)].map(function (part) {
+    return part.replace(/(.{4})(?=.)/g, "$1 ");
+  });
   const CMD = "gpg --keyserver hkps://keys.openpgp.org --recv-keys " + FPR;
+  const CMD_SHORT = "gpg --recv-keys 7CB17E11…5C1E";
   const KSRV = "https://keys.openpgp.org/search?q=" + FPR;
 
   const T = {
     zh: {
-      label: "GPG",
       title: "OpenPGP 公钥",
-      desc: "用于加密来信与验证我的签名。Ed25519 签名 + Kyber-1024 / X448 后量子混合加密，已发布至 keys.openpgp.org。",
+      desc: "加密来信 / 验签 · 后量子混合加密",
       emails: "绑定邮箱：linmod@yeah.net · w2638301509@gmail.com",
-      copyFpr: "复制指纹",
-      copyCmd: "复制导入命令",
-      download: "下载公钥 .asc",
-      keyserver: "在 keyserver 查看 ↗",
+      fprLabel: "密钥指纹",
+      cmdLabel: "导入命令",
+      fileLabel: "公钥文件",
+      download: "下载 .asc",
+      keyserverLabel: "钥匙服务器",
+      keyserverText: "keys.openpgp.org ↗",
+      copy: "复制",
       copied: "已复制 ✓"
     },
     en: {
-      label: "GPG",
-      title: "OpenPGP Public Key",
-      desc: "Encrypt mail to me or verify my signatures. Ed25519 signing + Kyber-1024 / X448 post-quantum hybrid encryption, published on keys.openpgp.org.",
+      title: "OpenPGP Key",
+      desc: "Encrypt mail / verify signatures · post-quantum hybrid",
       emails: "Bound to: linmod@yeah.net · w2638301509@gmail.com",
-      copyFpr: "Copy fingerprint",
-      copyCmd: "Copy import command",
+      fprLabel: "Fingerprint",
+      cmdLabel: "Import",
+      fileLabel: "Public Key",
       download: "Download .asc",
-      keyserver: "View on keyserver ↗",
+      keyserverLabel: "Keyserver",
+      keyserverText: "keys.openpgp.org ↗",
+      copy: "Copy",
       copied: "Copied ✓"
     },
     ja: {
-      label: "GPG",
       title: "OpenPGP 公開鍵",
-      desc: "暗号化メールの送信や署名の検証にどうぞ。Ed25519 署名 + Kyber-1024 / X448 耐量子ハイブリッド暗号。",
+      desc: "暗号化メール / 署名検証 · 耐量子ハイブリッド",
       emails: "紐付けメール：linmod@yeah.net · w2638301509@gmail.com",
-      copyFpr: "指紋をコピー",
-      copyCmd: "インポートコマンドをコピー",
-      download: "公開鍵 (.asc)",
-      keyserver: "keyserver で見る ↗",
+      fprLabel: "指紋",
+      cmdLabel: "インポート",
+      fileLabel: "公開鍵ファイル",
+      download: ".asc をダウンロード",
+      keyserverLabel: "キーサーバー",
+      keyserverText: "keys.openpgp.org ↗",
+      copy: "コピー",
       copied: "コピーしました ✓"
     }
   };
@@ -53,129 +62,209 @@
     const st = document.createElement("style");
     st.id = "gpg-card-style";
     st.textContent = [
-      ".gpg-card{margin-top:22px;padding:18px 20px;border-radius:16px;border:1px solid rgba(120,140,145,.22);background:rgba(255,255,255,.05);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);max-width:640px}",
-      ".gpg-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}",
-      ".gpg-badge{font-size:11px;letter-spacing:.08em;padding:2px 8px;border-radius:6px;border:1px solid currentColor;opacity:.75}",
-      ".gpg-title{font-size:15px;font-weight:600;margin:0;opacity:.92}",
-      ".gpg-desc{font-size:12.5px;line-height:1.7;opacity:.78;margin:0 0 6px}",
-      ".gpg-emails{font-size:12px;opacity:.65;margin:0 0 10px}",
-      ".gpg-fpr{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;line-height:1.6;word-break:break-all;padding:9px 12px;border-radius:9px;background:rgba(0,0,0,.08);border:1px solid rgba(120,140,145,.18);margin-bottom:12px;user-select:all}",
-      "body[data-theme='night'] .gpg-fpr{background:rgba(255,255,255,.06)}",
-      ".gpg-actions{display:flex;flex-wrap:wrap;gap:8px}",
-      ".gpg-btn{font-size:12px;padding:6px 12px;border-radius:9px;border:1px solid rgba(120,140,145,.32);background:transparent;color:inherit;cursor:pointer;text-decoration:none;transition:background .2s,border-color .2s;display:inline-flex;align-items:center}",
-      ".gpg-btn:hover{background:rgba(120,140,145,.14);border-color:rgba(120,140,145,.55)}",
-      ".gpg-card{font-family:var(--font-sans,inherit)}"
+      ".gpg-key-section{margin-top:26px;border-top:1px solid var(--line);max-width:100%}",
+      ".gpg-key-section .link-row{gap:14px}",
+      ".gpg-key-section .gpg-desc-row{align-items:center}",
+      ".gpg-key-section .gpg-desc{margin:0;color:var(--ink-mid);font-family:var(--font-serif);font-size:14px;line-height:1.6;letter-spacing:.02em;text-align:right}",
+      ".gpg-key-section .gpg-right{display:inline-flex;align-items:center;justify-content:flex-end;gap:12px;min-width:0;flex:1 1 auto}",
+      ".gpg-key-section .gpg-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace !important;font-size:12.5px !important;line-height:1.6 !important;letter-spacing:0 !important;color:var(--ink) !important;text-decoration:none}",
+      ".gpg-key-section .gpg-fpr{display:inline-flex;flex-direction:column;align-items:flex-end;min-width:0;user-select:all}",
+      ".gpg-key-section .gpg-fpr span{display:block;white-space:nowrap}",
+      ".gpg-key-section .gpg-cmd{display:block;min-width:0;text-align:right;overflow-wrap:anywhere}",
+      ".gpg-key-section .copy-mini{flex:0 0 auto}",
+      "@media (max-width:520px){",
+      ".gpg-key-section .gpg-desc{font-size:12px;line-height:1.5}",
+      ".gpg-key-section .gpg-mono{font-size:11px !important}",
+      ".gpg-key-section .gpg-right{gap:8px}",
+      ".gpg-key-section .link-row{gap:10px}",
+      "}",
+      "@media (max-width:360px){",
+      ".gpg-key-section .gpg-fpr span{letter-spacing:-.02em}",
+      "}"
     ].join("\n");
     document.head.appendChild(st);
   }
 
-  async function copyText(text, btn, label) {
+  async function copyText(text, btn) {
     try {
       await navigator.clipboard.writeText(text);
     } catch (e) {
       const ta = document.createElement("textarea");
       ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "-1000px";
+      ta.style.opacity = "0";
       document.body.appendChild(ta);
       ta.select();
       try { document.execCommand("copy"); } catch (_) {}
       ta.remove();
     }
-    const old = label;
     btn.textContent = T[lang()].copied;
-    setTimeout(function () { btn.textContent = old; }, 1600);
+    clearTimeout(btn._gpgTimer);
+    btn._gpgTimer = setTimeout(function () {
+      btn._gpgTimer = null;
+      btn.textContent = T[lang()].copy;
+    }, 1600);
   }
 
-  function renderCard() {
+  function buildSection() {
+    const section = document.createElement("section");
+    section.id = "gpg-card";
+    section.className = "gpg-key-section";
+    section.setAttribute("aria-label", "OpenPGP");
+
+    const descRow = document.createElement("div");
+    descRow.className = "link-row gpg-desc-row";
+    const title = document.createElement("span");
+    title.className = "row-label";
+    title.setAttribute("data-gpg", "title");
+    const desc = document.createElement("span");
+    desc.className = "gpg-desc";
+    desc.setAttribute("data-gpg", "desc");
+    descRow.appendChild(title);
+    descRow.appendChild(desc);
+
+    const fprRow = document.createElement("div");
+    fprRow.className = "link-row gpg-fpr-row";
+    const fprLabel = document.createElement("span");
+    fprLabel.className = "row-label";
+    fprLabel.setAttribute("data-gpg", "fprLabel");
+    const fprRight = document.createElement("span");
+    fprRight.className = "gpg-right";
+    const fprValue = document.createElement("span");
+    fprValue.className = "gpg-mono gpg-fpr";
+    fprValue.title = FPR;
+    for (let i = 0; i < FPR_PARTS.length; i++) {
+      const line = document.createElement("span");
+      line.textContent = FPR_PARTS[i];
+      fprValue.appendChild(line);
+    }
+    const fprCopy = document.createElement("button");
+    fprCopy.type = "button";
+    fprCopy.className = "copy-mini";
+    fprCopy.setAttribute("data-gpg-copy", "fpr");
+    fprCopy.addEventListener("click", function () { copyText(FPR, fprCopy); });
+    fprRight.appendChild(fprValue);
+    fprRight.appendChild(fprCopy);
+    fprRow.appendChild(fprLabel);
+    fprRow.appendChild(fprRight);
+
+    const cmdRow = document.createElement("div");
+    cmdRow.className = "link-row gpg-cmd-row";
+    const cmdLabel = document.createElement("span");
+    cmdLabel.className = "row-label";
+    cmdLabel.setAttribute("data-gpg", "cmdLabel");
+    const cmdRight = document.createElement("span");
+    cmdRight.className = "gpg-right";
+    const cmdValue = document.createElement("span");
+    cmdValue.className = "gpg-mono gpg-cmd";
+    cmdValue.textContent = CMD_SHORT;
+    cmdValue.title = CMD;
+    const cmdCopy = document.createElement("button");
+    cmdCopy.type = "button";
+    cmdCopy.className = "copy-mini";
+    cmdCopy.setAttribute("data-gpg-copy", "cmd");
+    cmdCopy.addEventListener("click", function () { copyText(CMD, cmdCopy); });
+    cmdRight.appendChild(cmdValue);
+    cmdRight.appendChild(cmdCopy);
+    cmdRow.appendChild(cmdLabel);
+    cmdRow.appendChild(cmdRight);
+
+    const fileRow = document.createElement("div");
+    fileRow.className = "link-row gpg-file-row";
+    const fileLabel = document.createElement("span");
+    fileLabel.className = "row-label";
+    fileLabel.setAttribute("data-gpg", "fileLabel");
+    const fileLink = document.createElement("a");
+    fileLink.className = "row-link";
+    fileLink.href = "pubkey.asc";
+    fileLink.download = "pubkey-7CB17E11.asc";
+    fileLink.setAttribute("data-gpg", "download");
+    fileRow.appendChild(fileLabel);
+    fileRow.appendChild(fileLink);
+
+    const ksRow = document.createElement("div");
+    ksRow.className = "link-row gpg-ks-row";
+    const ksLabel = document.createElement("span");
+    ksLabel.className = "row-label";
+    ksLabel.setAttribute("data-gpg", "keyserverLabel");
+    const ksLink = document.createElement("a");
+    ksLink.className = "row-link";
+    ksLink.href = KSRV;
+    ksLink.target = "_blank";
+    ksLink.rel = "noopener noreferrer";
+    ksLink.setAttribute("data-gpg", "keyserver");
+    ksRow.appendChild(ksLabel);
+    ksRow.appendChild(ksLink);
+
+    section.appendChild(descRow);
+    section.appendChild(fprRow);
+    section.appendChild(cmdRow);
+    section.appendChild(fileRow);
+    section.appendChild(ksRow);
+    return section;
+  }
+
+  function renderTexts(section) {
     const t = T[lang()];
-    const card = document.getElementById("gpg-card");
-    if (!card) return;
-    card.querySelector(".gpg-title").textContent = t.title;
-    card.querySelector(".gpg-desc").textContent = t.desc;
-    card.querySelector(".gpg-emails").textContent = t.emails;
-    card.querySelector(".gpg-fpr").textContent = FPR_PRETTY;
-    const [bFpr, bCmd, bDl, bKs] = card.querySelectorAll(".gpg-btn");
-    bFpr.textContent = t.copyFpr;
-    bCmd.textContent = t.copyCmd;
-    bDl.textContent = t.download;
-    bKs.textContent = t.keyserver;
+    const set = function (key, text) {
+      const el = section.querySelector('[data-gpg="' + key + '"]');
+      if (el) {
+        el.textContent = text;
+        if (key === "desc") el.title = t.emails;
+      }
+    };
+    set("title", t.title);
+    set("desc", t.desc);
+    set("fprLabel", t.fprLabel);
+    set("cmdLabel", t.cmdLabel);
+    set("fileLabel", t.fileLabel);
+    set("download", t.download);
+    set("keyserverLabel", t.keyserverLabel);
+    set("keyserver", t.keyserverText);
+
+    const fprCopy = section.querySelector('[data-gpg-copy="fpr"]');
+    const cmdCopy = section.querySelector('[data-gpg-copy="cmd"]');
+    if (fprCopy) {
+      if (!fprCopy._gpgTimer) fprCopy.textContent = t.copy;
+      fprCopy.setAttribute("aria-label", t.copy + " " + t.fprLabel);
+    }
+    if (cmdCopy) {
+      if (!cmdCopy._gpgTimer) cmdCopy.textContent = t.copy;
+      cmdCopy.setAttribute("aria-label", t.copy + " " + t.cmdLabel);
+    }
+    section.setAttribute("aria-label", t.title);
+    section.title = t.emails;
   }
 
   function mount() {
     const wrap = document.querySelector("#view-about .about-wrap");
     const links = document.getElementById("about-links");
-    if (!wrap) return;
+    if (!wrap || !links) return;
     injectStyle();
 
-    let card = document.getElementById("gpg-card");
-    if (!card) {
-      card = document.createElement("div");
-      card.id = "gpg-card";
-      card.className = "gpg-card";
-      card.innerHTML =
-        '<div class="gpg-head"><span class="gpg-badge">GPG</span><h3 class="gpg-title"></h3></div>' +
-        '<p class="gpg-desc"></p>' +
-        '<p class="gpg-emails"></p>' +
-        '<div class="gpg-fpr" title="Fingerprint"></div>' +
-        '<div class="gpg-actions">' +
-        '<button type="button" class="gpg-btn" data-gpg-act="fpr"></button>' +
-        '<button type="button" class="gpg-btn" data-gpg-act="cmd"></button>' +
-        '<a class="gpg-btn" href="pubkey.asc" download="pubkey-7CB17E11.asc"></a>' +
-        '<a class="gpg-btn" target="_blank" rel="noopener noreferrer"></a>' +
-        "</div>";
-      const btns = card.querySelectorAll(".gpg-btn");
-      btns[0].addEventListener("click", function () { copyText(FPR, this, T[lang()].copyFpr); });
-      btns[1].addEventListener("click", function () { copyText(CMD, this, T[lang()].copyCmd); });
-      btns[3].href = KSRV;
+    let section = document.getElementById("gpg-card");
+    if (!section || !section.classList.contains("gpg-key-section")) {
+      if (section) section.remove();
+      section = buildSection();
     }
-    if (card.parentElement !== wrap) wrap.appendChild(card);
-    renderCard();
-  }
-
-  function mountLinkRow() {
-    const links = document.getElementById("about-links");
-    if (!links || links.querySelector(".gpg-link-row")) return;
-    const row = document.createElement("div");
-    row.className = "link-row gpg-link-row";
-    const label = document.createElement("span");
-    label.className = "row-label";
-    label.textContent = "GPG";
-    const a = document.createElement("a");
-    a.className = "row-link";
-    a.href = "#gpg-card";
-    a.textContent = "OpenPGP · Kyber-1024 ↓";
-    a.addEventListener("click", function (e) {
-      e.preventDefault();
-      const card = document.getElementById("gpg-card");
-      if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
-    });
-    row.appendChild(label);
-    row.appendChild(a);
-    links.appendChild(row);
+    if (section.parentElement !== wrap || section.previousElementSibling !== links) {
+      links.insertAdjacentElement("afterend", section);
+    }
+    renderTexts(section);
   }
 
   function boot() {
     mount();
-    mountLinkRow();
-    const target = document.getElementById("about-links");
     const langBtn = document.getElementById("lang-btn");
-    if (target) {
-      let busy = false;
-      new MutationObserver(function () {
-        if (busy) return;
-        busy = true;
-        mountLinkRow();
-        const wrap = document.querySelector("#view-about .about-wrap");
-        const card = document.getElementById("gpg-card");
-        if (wrap && card && card.parentElement === wrap && wrap.lastElementChild !== card) {
-          wrap.appendChild(card);
-        }
-        renderCard();
-        busy = false;
-      }).observe(target, { childList: true, subtree: true });
+    if (langBtn) {
+      langBtn.addEventListener("click", function () { setTimeout(mount, 30); });
     }
-    if (langBtn) langBtn.addEventListener("click", function () { setTimeout(function () { mountLinkRow(); renderCard(); }, 30); });
-    new MutationObserver(function () { renderCard(); }).observe(document.body, { attributes: true, attributeFilter: ["data-lang"] });
-    window.addEventListener("hashchange", function () { setTimeout(function () { mount(); mountLinkRow(); }, 30); });
+    new MutationObserver(function () { mount(); }).observe(document.body, {
+      attributes: true,
+      attributeFilter: ["data-lang"]
+    });
   }
 
   if (document.readyState === "loading") {

@@ -2636,6 +2636,7 @@ var VenomThemeFX = (function () {
         request,
         play: (opts) => request(typeof opts === "object" && opts ? opts : { desired: opts }),
         ready,
+        busy: () => busy,
         setEnabled(value) {
           userEnabled = !!value;
           if (!userEnabled) {
@@ -3183,7 +3184,10 @@ var VenomThemeFX = (function () {
       // linmod-home uses a fixed .stage shell: scrollY is always 0, so normalize the trailing
       // scroll component of the base key to 0 to keep prewarm and click keys identical.
       const root = String(base).replace(/\|\d+$/, "|0");
-      return `${root}|${location.hash || ""}|${view}|${cls}`;
+      // Language is part of the cache identity: a zh texture must never be reused after switching
+      // to en/ja (or vice versa), and the text in the page capture changes with data-lang.
+      const lang = (document.body && document.body.dataset.lang) || "zh";
+      return `${root}|${location.hash || ""}|${view}|${cls}|${lang}`;
     }
     
     // Called while lookAs() has the target theme active and inside the active view context.
@@ -3345,6 +3349,7 @@ var VenomThemeFX = (function () {
         if (!linmodHome.enabled()) return null;
         if (typeof linmodHome.installViewRules === "function") linmodHome.installViewRules();
         boot = themeSwitch({ effect: venom, adapter: linmodHome, ...options });
+        watchLanguage(boot);
       } catch (e) {
         try {
           console.info("[venom-theme-fx] effect disabled: " + ((e && e.message) || e));
@@ -3353,9 +3358,64 @@ var VenomThemeFX = (function () {
       return boot;
     }
     
+    // ---- language-aware capture cache ----
+    // The page capture key includes body[data-lang], so switching languages already makes the old
+    // textures stale. Re-warm proactively once the language transition has settled and no venom
+    // effect is running, so the next theme click is instant and shows the new language.
+    let langWatcher = null;
+    function watchLanguage(instance) {
+      if (!instance || langWatcher || typeof document === "undefined" || typeof MutationObserver === "undefined") return;
+      const body = document.body || document.documentElement;
+      if (!body) return;
+      let lastLang = (document.body && document.body.dataset.lang) || "zh";
+      let timer = 0;
+      const overlayVisible = () => {
+        const o = document.getElementById("lang-transition");
+        if (!o) return false;
+        const cs = typeof getComputedStyle === "function" ? getComputedStyle(o) : null;
+        return o.classList.contains("is-visible") || o.getAttribute("aria-hidden") === "false" || (cs && cs.display !== "none" && parseFloat(cs.opacity) > 0.02);
+      };
+      const idle = () => {
+        const d = venom.debug?.();
+        return !(d && d.active) && !(typeof instance.busy === "function" && instance.busy());
+      };
+      const run = (attempt = 0) => {
+        const langNow = (document.body && document.body.dataset.lang) || "zh";
+        if (langNow !== lastLang) { lastLang = langNow; attempt = 0; }
+        if (overlayVisible() || !idle()) {
+          if (attempt < 120) {
+            timer = setTimeout(() => run(attempt + 1), 100);
+          }
+          return;
+        }
+        timer = setTimeout(() => {
+          const settledLang = (document.body && document.body.dataset.lang) || "zh";
+          if (settledLang !== lastLang) { run(0); return; }
+          if (overlayVisible() || !idle()) { run(0); return; }
+          try { invalidateCapture(venom); } catch {}
+          try { instance.ready(); } catch {}
+        }, 650);
+      };
+      const trigger = () => {
+        const langNow = (document.body && document.body.dataset.lang) || "zh";
+        if (langNow === lastLang) return;
+        lastLang = langNow;
+        clearTimeout(timer);
+        timer = setTimeout(() => run(0), 120);
+      };
+      langWatcher = new MutationObserver(trigger);
+      langWatcher.observe(document.body, { attributes: true, attributeFilter: ["data-lang"] });
+    }
+    
+    function bootAndWatch() {
+      const instance = mount();
+      watchLanguage(instance);
+      return instance;
+    }
+    
     if (typeof document !== "undefined") {
-      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => mount(), { once: true });
-      else mount();
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => bootAndWatch(), { once: true });
+      else bootAndWatch();
     }
     
     const VenomThemeFX = {
@@ -3370,6 +3430,12 @@ var VenomThemeFX = (function () {
         return boot;
       },
       mount,
+      langState: () => ({
+        lang: (document.body && document.body.dataset.lang) || "zh",
+        watched: !!langWatcher,
+        shots: venom.debug?.()?.shotKeys || null,
+        viewKey: venom.debug?.()?.viewKey || null,
+      }),
     };
     
     if (typeof window !== "undefined") window.VenomThemeFX = VenomThemeFX;
