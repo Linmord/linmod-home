@@ -391,6 +391,7 @@ var VenomThemeFX = (function () {
     const XHTML = "http://www.w3.org/1999/xhtml";
     const dataUrls = new Map();
     let cssCache = null;
+    const captureStats = { lastMs: 0, cssMs: 0, imgsMs: 0, svgMs: 0, decodeMs: 0, drawMs: 0, svgBytes: 0, pageCssCacheHit: false };
     let warnedCss = false;
     
     // Page capture needs same-origin stylesheet rules and same-origin fetches.
@@ -520,12 +521,16 @@ var VenomThemeFX = (function () {
     
     async function capturePage(dpr, dark = null) {
       if (!captureSupported()) throw new Error("page capture needs http(s)");
+      const __t0 = performance.now();
       const adapter = getAdapter();
       const cap = (adapter && adapter.capture) || {};
       const root = document.documentElement;
       const width = root.clientWidth;
       const height = window.innerHeight;
+      const __tc = performance.now();
       const css = await pageCss();
+      captureStats.cssMs = Math.round(performance.now() - __tc);
+      captureStats.pageCssCacheHit = !!cssCache;
     
       const body = document.body.cloneNode(true);
       // pair live and clone nodes BEFORE any removal, so indices always line up
@@ -569,6 +574,7 @@ var VenomThemeFX = (function () {
         })
       );
     
+      captureStats.imgsMs = Math.round(performance.now() - __tc);
       const omit = cap.omitCanvases instanceof Set ? cap.omitCanvases : null;
       cloneCanvases.forEach((c, i) => {
         if (!body.contains(c)) return;
@@ -630,19 +636,27 @@ var VenomThemeFX = (function () {
     
       const markup = new XMLSerializer().serializeToString(html);
       const bg = dark === null ? getComputedStyle(document.body).backgroundColor : ground(dark).css;
+      const __ts = performance.now();
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="100%" height="100%" fill="${bg}"/><foreignObject width="100%" height="100%">${markup}</foreignObject></svg>`;
+      captureStats.svgMs = Math.round(performance.now() - __ts);
+      captureStats.svgBytes = svg.length;
     
       const image = new Image();
+      const __td = performance.now();
       image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
       await image.decode();
+      captureStats.decodeMs = Math.round(performance.now() - __td);
     
       const canvas = document.createElement("canvas");
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
+      captureStats.drawMs = Math.round(performance.now() - __td);
+      captureStats.lastMs = Math.round(performance.now() - __t0);
       return canvas;
     }
     
+    __exports.captureStats = captureStats;
     __exports.captureSupported = captureSupported;
     __exports.resetCaptureCache = resetCaptureCache;
     __exports.warmCapture = warmCapture;
@@ -868,7 +882,6 @@ var VenomThemeFX = (function () {
     function stage() {
       if (st && !st.gl.isContextLost()) return st;
       const canvas = document.createElement("canvas");
-      canvas.dataset.themeFx = "";
       canvas.setAttribute("aria-hidden", "true");
       const gl = canvas.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: "high-performance" });
       if (!gl) throw new Error("no webgl2");
@@ -916,8 +929,16 @@ var VenomThemeFX = (function () {
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.R32F, RAYS, 1, 0, gl.RED, gl.FLOAT, null);
       for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST);
       gl.enable(gl.BLEND);
+      // software rasterisers (SwiftShader / llvmpipe) can't fill a full 1440x900 scene at 60fps;
+      // render the live canvas at half backing resolution there (like v8 liveScale), real GPUs stay 1:1.
+      let liveScale = 1;
+      try {
+        const info = gl.getExtension("WEBGL_debug_renderer_info");
+        const rn = String((info && gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) || gl.getParameter(gl.RENDERER) || "");
+        if (/swiftshader|llvmpipe|software|angle \(google/i.test(rn)) liveScale = 0.35;
+      } catch {}
       st = {
-        canvas, gl, skin, paper, sheet, full, blot, blots, blotBuffer, rimTex, shots: {}, n: 0, pn: 0, bn: 0, soft: [],
+        canvas, gl, skin, paper, sheet, full, blot, blots, blotBuffer, rimTex, shots: {}, n: 0, pn: 0, bn: 0, soft: [], liveScale,
         use: {
           body: program(gl, FULL_VS, BODY_FS),
           limb: program(gl, SKIN_VS, LIMB_FS),
@@ -939,8 +960,8 @@ var VenomThemeFX = (function () {
     
     function fit(s, { w, h, dpr, fboScale = 1 }) {
       const { gl, canvas } = s;
-      const W = Math.round(w * dpr);
-      const H = Math.round(h * dpr);
+      const W = Math.max(1, Math.round(w * dpr * (s.liveScale || 1)));
+      const H = Math.max(1, Math.round(h * dpr * (s.liveScale || 1)));
       if (canvas.width !== W || canvas.height !== H) {
         canvas.width = W;
         canvas.height = H;
@@ -1170,7 +1191,7 @@ var VenomThemeFX = (function () {
     // beforePlay/afterPlay hooks, bounded capture wait, runtime slow-frame FBO scaling and invalidation.
     
     const { clamp, lerp, noise } = __require("core/gl.js");
-    const { capturePage, captureSupported, resetCaptureCache, warmCapture } = __require("core/capture.js");
+    const { capturePage, captureStats, captureSupported, resetCaptureCache, warmCapture } = __require("core/capture.js");
     const { rng } = __require("core/rng.js");
     const { getAdapter, ground, isDark, origin, pressHit, seenButton, speed } = __require("core/page.js");
     const { pieces } = __require("core/words.js");
@@ -1237,12 +1258,109 @@ var VenomThemeFX = (function () {
       }
       return s.prey.list;
     };
+    // Compile every shader pipeline / allocate the render targets while the page is idle, so the
+    // first real frame after a click is not a 1 s driver compile stall (SwiftShader especially).
+    function prime() {
+      try {
+        const s = stage();
+        const v = view();
+        const hasShots = !!(s.shots[false]?.key === v.key && s.shots[true]?.key === v.key);
+        const token = `${v.key}|${hasShots ? "shots" : "bare"}`;
+        if (s.primed === token) return;
+        fit(s, v);
+        const unit = unitOf(v);
+        const ox = v.w - 48;
+        const oy = v.h - 32;
+        const list = [{ x: v.w * 0.4, y: v.h * 0.42, hx: 110 * unit, hy: 42 * unit }];
+        const body = plan({ ...v, ox, oy, unit, list });
+        const me = {
+          ...v, body, ox, oy, unit, toDark: true, flip: null, peek: false, sec: 0, T: toDark0(body),
+          pace: 1, dir: 1, stop: 0, stops: new Set(), last: null, known: 0, whole: false,
+          light: s.shots[false]?.key === v.key ? s.shots[false].tex : null,
+          done: null, promise: null, raf: 0, grown: 0, R: 0, slow: 0, dropped: false, frames: 0, elapsed: 0,
+        };
+        // step the simulation across the whole story so every program (arms, paper, holes, blot) is drawn once
+        const step = 0.0042 * SNAP;
+        for (let target = 0.04; target < body.D; target += 0.08) {
+          const n = Math.max(1, Math.round(0.08 / step));
+          for (let i = 0; i < n; i++) move(me, step);
+          draw(s, me);
+        }
+        s.gl.finish();
+        s.primed = token;
+      } catch (e) {
+        try { console.warn("[venom] prime failed", e); } catch {}
+      }
+    }
+    const toDark0 = (body) => 0.012;
+    
+    // One-time silent rehearsal once both textures exist: the first real play in a fresh page pays a
+    // ~0.8 s SwiftShader/compositor pipeline warm-up on its 4th frame (JS stays idle; GPU process
+    // compiles). Running a hidden 8-frame dry run at idle moves that cost off the click.
+    let rehearsal = null;
+    function stopRehearsal() {
+      if (!rehearsal) return;
+      const r = rehearsal;
+      rehearsal = null;
+      try { stage().rehearsed = r.me.frames; } catch {}
+      cancelAnimationFrame(r.me.raf);
+      try {
+        const ad = getAdapter();
+        if (ad && typeof ad.afterPlay === "function") ad.afterPlay();
+      } catch {}
+      if (!now) park(r.canvas, r.me.w, r.me.h);
+    }
+    function rehearse() {
+      if (rehearsal || now) return;
+      const s = stage();
+      const v = view();
+      if (!(s.shots[false]?.key === v.key && s.shots[true]?.key === v.key)) return;
+      try {
+        const unit = unitOf(v);
+        const ox = v.w - 48;
+        const oy = v.h - 32;
+        const body = plan({ ...v, ox, oy, unit, list: prey(v) });
+        const me = {
+          ...v, body, ox, oy, unit, toDark: true, flip: null, peek: false, sec: 0, T: toDark0(body),
+          pace: 1, dir: 1, stop: 0, stops: new Set(), last: null, known: 0, whole: true,
+          light: s.shots[false].tex, done: null, promise: null, raf: 0, grown: 0, R: 0,
+          slow: 0, dropped: false, frames: 0, elapsed: 0, started: performance.now(),
+        };
+        const { canvas } = s;
+        const prevStyle = canvas.getAttribute("style") || "";
+        const ad = getAdapter();
+        try { if (ad && typeof ad.beforePlay === "function") ad.beforePlay(); } catch {}
+        rehearsal = { me, prevStyle, canvas };
+        canvas.style.cssText = `position:fixed;left:0;top:0;width:${v.w}px;height:${v.h}px;z-index:2147483000;pointer-events:none;opacity:0.01;background:transparent`;
+        if (!canvas.isConnected) document.body.append(canvas);
+        let last = performance.now();
+        const step = (t) => {
+          if (!rehearsal || rehearsal.me !== me) return;
+          if (now) return stopRehearsal();
+          const dt = clamp((t - last) / 1000, 0.001, 0.34);
+          last = t;
+          me.frames += 1;
+          me.last = t;
+          const n = Math.max(1, Math.round(dt / 0.0042));
+          for (let i = 0; i < n; i++) move(me, (dt / n) * SNAP * speed());
+          try { draw(s, me); } catch {}
+          if (me.frames >= 9 || me.T >= body.D * 0.6) return stopRehearsal();
+          me.raf = requestAnimationFrame(step);
+        };
+        me.raf = requestAnimationFrame(step);
+      } catch (e) {
+        rehearsal = null;
+      }
+    }
+    
     const ready = () => {
       shooting ||= (async () => {
         ink = ground(true).rgb;
         await shoot(!isDark());
         await shoot(isDark());
         prey(view());
+        prime();
+        rehearse();
       })()
         .catch(() => {})
         .finally(() => (shooting = null));
@@ -1382,6 +1500,7 @@ var VenomThemeFX = (function () {
     const delay = (ms) => new Promise((r) => setTimeout(r, ms));
     
     function begin({ origin, toDark, flip, peek }) {
+      stopRehearsal();
       const s = stage();
       const a = getAdapter();
       const v = view();
@@ -1394,17 +1513,20 @@ var VenomThemeFX = (function () {
       } catch {}
       try {
         canvas.style.cssText = `position:fixed;left:0;top:0;width:${v.w}px;height:${v.h}px;z-index:2147483000;pointer-events:none;background:transparent`;
+        canvas.dataset.themeFx = "";
+        canvas.removeAttribute("aria-hidden");
         if (!canvas.isConnected) document.body.append(canvas);
     
         const shots = [s.shots[false], s.shots[true]].map((x) => (x?.key === v.key ? x.tex : null));
-        const whole = shots[0] && shots[1];
-        const body = plan({ ...v, ox, oy, unit, list: whole ? prey(v) : [] });
+        const light = shots[0] || null;
+        const whole = !!(shots[0] && shots[1]);
+        const body = plan({ ...v, ox, oy, unit, list: light ? prey(v) : [] });
         // the clock runs from nothing (0) to everything (D). going to light it runs back
         const me = {
           ...v, body, ox, oy, unit, toDark, flip, peek, sec: 0, T: toDark ? 0.012 : body.D - 0.05,
           pace: 1, dir: toDark ? 1 : -1, stop: 0, stops: new Set(), last: null, known: 0, whole,
-          light: whole ? shots[0] : null, done: null, promise: null, raf: 0, grown: 0, R: 0,
-          slow: 0, dropped: false, frames: 0, elapsed: 0,
+          light, done: null, promise: null, raf: 0, grown: 0, R: 0,
+          slow: 0, dropped: false, frames: 0, elapsed: 0, started: performance.now(),
         };
         now = me;
         me.promise = new Promise((r) => (me.done = r));
@@ -1426,6 +1548,17 @@ var VenomThemeFX = (function () {
         } catch {}
         throw e;
       }
+    }
+    
+    function park(canvas, w, h) {
+      // keep the WebGL canvas layer mounted (opacity 0, no pointer events) so the next click doesn't pay
+      // a fresh compositor-layer creation (~300 ms in software rendering) before its first rAF.
+      const vw = w || window.innerWidth;
+      const vh = h || window.innerHeight;
+      canvas.style.cssText = `position:fixed;left:0;top:0;width:${vw}px;height:${vh}px;z-index:2147483000;pointer-events:none;opacity:0;background:transparent`;
+      delete canvas.dataset.themeFx;
+      canvas.setAttribute("aria-hidden", "true");
+      if (!canvas.isConnected) document.body.append(canvas);
     }
     
     function finish(me, arrived) {
@@ -1460,16 +1593,16 @@ var VenomThemeFX = (function () {
         void document.documentElement.offsetWidth;
         requestAnimationFrame(() => requestAnimationFrame(() => {
           still.remove();
-          if (!now) {
-            canvas.remove();
-            canvas.style.cssText = "";
-          }
+          if (!now) park(canvas, me.w, me.h);
         }));
       } else {
-        canvas.remove();
-        canvas.style.cssText = "";
+        park(canvas, me.w, me.h);
         after();
       }
+      try {
+        const st = stage();
+        st.prey = null;
+      } catch {}
       me.done?.();
       soon(300);
     }
@@ -1477,7 +1610,7 @@ var VenomThemeFX = (function () {
     function frame(s, me, t) {
       // real time, always. if the machine is late the creature is further on, not slower
       const raw = me.last === null ? 0.008 : (t - me.last) / 1000;
-      const dt = clamp(raw, 0.001, 0.06);
+      const dt = clamp(raw, 0.001, 0.34);
       me.last = t;
       me.frames += 1;
       me.elapsed += raw;
@@ -1903,11 +2036,18 @@ var VenomThemeFX = (function () {
         return now.promise;
       }
       if (now) return;
-      // wait for the page captures (bounded), then start
-      try {
-        await Promise.race([ready(), delay(2500)]);
-      } catch {}
-      if (now) return;
+      // never stall the click on a slow capture: wait a tiny beat for textures, then start at once.
+      // (idle/hover pre-warm normally means the textures are already here.)
+      stopRehearsal();
+      const s = stage();
+      const v = view();
+      const hasTextures = s.shots[false]?.key === v.key && s.shots[true]?.key === v.key;
+      if (!hasTextures) {
+        try {
+          await Promise.race([ready(), delay(120)]);
+        } catch {}
+        if (now) return now.promise;
+      }
       return begin({ origin, toDark, flip });
     }
     
@@ -1918,6 +2058,7 @@ var VenomThemeFX = (function () {
         if (!captureSupported()) throw new Error("page capture needs http(s)");
         stage();
         listen();
+        prime();
         await warmCapture();
       },
       hold() {
@@ -1937,6 +2078,7 @@ var VenomThemeFX = (function () {
         if (s) {
           s.prey = null;
           s.shots = {};
+          s.primed = "";
         }
       },
       isDegraded: () => degraded,
@@ -1954,6 +2096,24 @@ var VenomThemeFX = (function () {
           shots: Object.keys(s.shots),
           fboScale: s.fboScale || 1,
           warm: s.canvas.isConnected && s.canvas.width > 0,
+          primed: s.primed || false,
+          warming: !!rehearsal,
+          rehearsed: s.rehearsed || 0,
+          warmFrames: rehearsal ? rehearsal.me.frames : null,
+          canvas: s.canvas,
+          capture: { ...captureStats },
+          active: now
+            ? {
+                T: now.T,
+                D: now.body ? now.body.D : 0,
+                frames: now.frames,
+                elapsed: now.elapsed,
+                wall: Math.round(performance.now() - now.started),
+                dir: now.dir,
+                peek: !!now.peek,
+                whole: !!now.whole,
+              }
+            : null,
         };
       },
     };
@@ -2093,7 +2253,8 @@ var VenomThemeFX = (function () {
           } catch {}
         } finally {
           busy = false;
-          invalidateCapture(current);
+          // keep the captured light/dark textures for this view: a reverse switch reuses them,
+          // and a real view change invalidates through hashchange / viewKey.
         }
         return "played";
       }
@@ -2597,7 +2758,14 @@ var VenomThemeFX = (function () {
     function viewKey(base) {
       const active = document.querySelector(".view.is-active");
       const view = active ? active.id || active.dataset.view || "" : "";
-      const cls = document.body ? document.body.className : "";
+      // keep layout-defining body classes, drop transient boot/transition ones so an idle
+      // pre-warm taken during boot is still valid after the loader finishes.
+      const cls = document.body
+        ? String(document.body.className || "")
+            .split(/\s+/)
+            .filter((c) => c && !/^(is-|is-booting|is-leaving|is-entering|no-)/.test(c))
+            .join(" ")
+        : "";
       return `${base}|${location.hash || ""}|${view}|${cls}`;
     }
     
