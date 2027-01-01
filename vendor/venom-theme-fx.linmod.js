@@ -540,6 +540,9 @@ var VenomThemeFX = (function () {
         const __b0 = performance.now();
         body = document.body.cloneNode(true);
         // pair live and clone nodes BEFORE any removal, so indices always line up
+        const liveAll = [...document.body.querySelectorAll("*")];
+        const cloneAll = [...body.querySelectorAll("*")];
+        const pairs = cloneAll.map((c, i) => [c, liveAll[i]]);
         liveImgs = [...document.body.querySelectorAll("img")];
         imgs = [...body.querySelectorAll("img")];
         liveCanvases = [...document.body.querySelectorAll("canvas:not([data-theme-fx])")];
@@ -621,6 +624,28 @@ var VenomThemeFX = (function () {
           else img.style.visibility = "hidden";
           c.replaceWith(img);
         });
+        // scrollTop/scrollLeft are JS properties and never appear in serialized HTML, so internal
+        // scroll containers would otherwise always render their top. Materialize every scrolled
+        // container as a fixed-size clipped box with a translated wrapper around its children.
+        for (const [c, l] of pairs) {
+          if (!l || !body.contains(c)) continue;
+          const st = l.scrollTop || 0;
+          const sl = l.scrollLeft || 0;
+          if (!st && !sl) continue;
+          let h = 0;
+          try {
+            h = l.getBoundingClientRect().height;
+          } catch {}
+          if (h > 0) {
+            c.style.setProperty("height", h + "px", "important");
+            c.style.setProperty("max-height", h + "px", "important");
+          }
+          c.style.setProperty("overflow", "hidden", "important");
+          const wrap = document.createElement("div");
+          wrap.setAttribute("style", `transform: translate(${-sl}px, ${-st}px); transform-origin: 0 0; will-change: auto;`);
+          while (c.firstChild) wrap.appendChild(c.firstChild);
+          c.appendChild(wrap);
+        }
         canvMs = Math.round(performance.now() - __c0);
       };
       if (dark === null) build();
@@ -666,12 +691,25 @@ var VenomThemeFX = (function () {
         const liveDark = typeof adapter.isDark === "function" ? adapter.isDark() : false;
         adapter.paintClone(html, body, liveDark);
       }
+      const winY = window.scrollY || 0;
+      const winX = window.scrollX || 0;
+      const scrollCss =
+        winY || winX
+          ? `html{position:relative;display:block;height:${height}px!important;min-height:0!important;max-height:${height}px!important;overflow:hidden!important}
+    body{position:relative!important;top:${-winY}px!important;left:${-winX}px!important;margin:0}`
+          : `html{display:block;height:${height}px;overflow:hidden!important}
+    body{margin:0;top:0!important;left:0!important}`;
       const style = document.createElement("style");
+      // The site may set animations with `!important` on high-specificity selectors (e.g. the mobile
+      // view's `mViewSoftIn` with fill-mode: backwards -> opacity 0). SVG-as-image freezes
+      // animations at t=0, which would otherwise capture the view fully transparent. Use repeated
+      // :not(#id) to outrank even those selectors so animations/transitions are truly disabled.
+      const kill = "html body *:not(#venom-kill-a):not(#venom-kill-b)";
       style.textContent = `${css}
     *,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}
+    ${kill},${kill}::before,${kill}::after{animation:none!important;transition:none!important;caret-color:transparent!important}
     html,body{background:transparent!important}
-    html{display:block;height:${height}px;overflow:hidden!important}
-    body{margin:0;top:${-window.scrollY}px}`;
+    ${scrollCss}`;
       html.append(style, body);
     
       const markup = new XMLSerializer().serializeToString(html);
@@ -1339,6 +1377,9 @@ var VenomThemeFX = (function () {
     async function shoot(dark, v = view(), force = false) {
       const s = stage();
       const cached = s.shots[dark];
+      // Never overwrite the shared GL texture while an animation is using it: the running frame
+      // holds a reference to s.shots[dark].tex, so a mid-flight texImage2D makes it flash blank.
+      if (now) return cached?.key === v.key ? cached.tex : null;
       if (!force && cached?.key === v.key && cached.valid !== false) return cached.tex;
       let pic = await capturePage(v.dpr, dark);
       let verdict = textureContentOk(pic);
@@ -1383,6 +1424,7 @@ var VenomThemeFX = (function () {
     // Compile every shader pipeline / allocate the render targets while the page is idle, so the
     // first real frame after a click is not a 1 s driver compile stall (SwiftShader especially).
     function prime() {
+      if (now) return;
       try {
         const s = stage();
         const v = view();
@@ -1478,6 +1520,7 @@ var VenomThemeFX = (function () {
     }
     
     const ready = () => {
+      if (now) return Promise.resolve(false);
       if (hasTextures()) {
         if (!now && !rehearsal) {
           try { prey(view()); prime(); rehearse(); } catch {}
@@ -2168,6 +2211,7 @@ var VenomThemeFX = (function () {
     
     let listening = false;
     let picked = false;
+    let busyProbe = () => false;
     function listen() {
       if (listening) return;
       listening = true;
@@ -2198,13 +2242,21 @@ var VenomThemeFX = (function () {
         window.addEventListener("pointerup", up);
         window.addEventListener("pointercancel", up);
       });
-      document.addEventListener("pointerover", (e) => picked && !now && pressHit(e.target, e) && ready(), { passive: true });
+      document.addEventListener("pointerover", (e) => picked && !now && !busyProbe() && pressHit(e.target, e) && ready(), { passive: true });
     }
     
-    function turn() {
+    // Steer the running animation toward the explicitly requested target (no blind dir flip).
+    function setDirection(toDark) {
       if (!now || now.peek) return false;
-      now.dir *= -1;
+      const want = !!toDark;
+      now.toDark = want;
+      now.dir = want ? 1 : -1;
       return true;
+    }
+    
+    function turn(toDark) {
+      if (!now || now.peek) return false;
+      return setDirection(typeof toDark === "boolean" ? toDark : !now.toDark);
     }
     
     function quiesce() {
@@ -2218,18 +2270,21 @@ var VenomThemeFX = (function () {
     }
     
     const TEXTURE_WAIT_MS = 3500;
-    async function play({ toDark, origin, flip }) {
+    async function play({ toDark, origin, flip, getTargetDark }) {
       const token = ++pendingPlayToken;
+      // The controller may have been steered by a newer click; always start/continue toward the
+      // latest requested direction rather than the direction captured by the first click.
+      const latestDark = () => (typeof getTargetDark === "function" ? !!getTargetDark() : toDark);
       if (now?.peek) {
         // the click arrived: what was stirring is let go
         now.peek = false;
         now.dir = 1;
         now.flip = flip;
-        now.toDark = toDark;
+        now.toDark = latestDark() === false ? false : true;
         return now.promise;
       }
       if (now) {
-        if (typeof toDark === "boolean") turn(toDark);
+        setDirection(!!latestDark());
         return now.promise;
       }
       stopRehearsal();
@@ -2257,6 +2312,8 @@ var VenomThemeFX = (function () {
           return "instant";
         }
         clearTimeout(to);
+        // Align with the newest click received while textures were being captured.
+        toDark = !!latestDark();
       }
       // A newer play()/cancel() superseded this request while it awaited textures: abandon it cleanly.
       if (token !== pendingPlayToken) {
@@ -2268,9 +2325,9 @@ var VenomThemeFX = (function () {
           now.peek = false;
           now.dir = 1;
           now.flip = flip;
-          now.toDark = toDark;
-        } else if (typeof toDark === "boolean") {
-          turn(toDark);
+          now.toDark = !!latestDark();
+        } else {
+          setDirection(!!latestDark());
         }
         return now.promise;
       }
@@ -2317,12 +2374,18 @@ var VenomThemeFX = (function () {
       drop() {
         picked = false;
       },
+      bindBusy(fn) {
+        busyProbe = typeof fn === "function" ? fn : () => false;
+      },
+      isPlaying: () => !!now,
+      setDirection,
       turn,
       play,
       // Re-capture only the CURRENT theme side after a completed setTheme switch so its cached
       // texture reflects the latest DOM (quotes/logo/etc); the other side stays usable as background.
       async refresh() {
         if (!captureSupported()) return false;
+        if (now) return false;
         if (shooting) {
           try { await shooting; } catch {}
         }
@@ -2430,6 +2493,7 @@ var VenomThemeFX = (function () {
     
       let current = effect || null;
       let busy = false;
+      let activeDesired = null;
       let userEnabled = enabled !== false;
       let unavailable = null;
       let informed = false;
@@ -2508,7 +2572,7 @@ var VenomThemeFX = (function () {
       };
     
       const ready = () => {
-        if (destroyed || !current || !userEnabled || unavailable) return;
+        if (destroyed || !current || !userEnabled || unavailable || busy) return;
         if (!captureSupported()) {
           unavailable = "file://";
           info("page capture needs http(s):// — using the instant theme switch on file://");
@@ -2543,30 +2607,39 @@ var VenomThemeFX = (function () {
       async function request(opts = {}) {
         if (!opts || opts.desired === undefined) return "noop";
         const desired = norm(opts.desired);
-        if (desired === cur()) return "noop";
-        const once = () => {
-          if (cur() !== desired) {
-            const r = change(desired);
-            const refresh = () => {
-              try {
-                const p = current && typeof current.refresh === "function" ? current.refresh() : null;
-                if (p && typeof p.catch === "function") p.catch(() => {});
-              } catch {}
-            };
-            if (r && typeof r.then === "function") r.then(refresh, refresh);
-            else Promise.resolve().then(refresh);
-          }
+        const applyTarget = (target) => {
+          if (cur() === target) return;
+          const r = change(target);
+          const refresh = () => {
+            try {
+              const p = current && typeof current.refresh === "function" ? current.refresh() : null;
+              if (p && typeof p.catch === "function") p.catch(() => {});
+            } catch {}
+          };
+          if (r && typeof r.then === "function") r.then(refresh, refresh);
+          // Defer the re-capture slightly so the freshly painted theme isn't blocked by the
+          // (heavy) SVG capture in the same tick as the flip.
+          else setTimeout(refresh, 80);
         };
     
         if (busy) {
-          // A second press while the effect runs steers it toward the newest target; if no animation
-          // exists yet (textures are still being captured), remember the latest press and replay it
-          // once the current request settles so the final theme always matches the last valid click.
+          // While the effect is mid-flight the final theme is always the latest valid click.
+          // Pressing the same target again is a duplicate — ignore it and keep the direction.
+          if (desired === activeDesired) return "ignored";
+          activeDesired = desired;
           const targetDark = toDarkOf(desired);
-          if (current && typeof current.turn === "function" && current.turn(targetDark)) return "turned";
+          if (current && typeof current.setDirection === "function") {
+            if (current.setDirection(targetDark)) return "turned";
+          } else if (current && typeof current.turn === "function") {
+            current.turn(targetDark);
+            return "turned";
+          }
+          // Still awaiting textures: play() re-reads getTargetDark() after the wait and starts
+          // toward the latest target, so remembering it here is enough.
           pendingDesired = desired;
           return "queued";
         }
+        if (desired === cur()) return "noop";
         if (!captureSupported()) {
           if (!unavailable) {
             unavailable = "file://";
@@ -2574,14 +2647,29 @@ var VenomThemeFX = (function () {
           }
         }
         if (!effectAllowed() || calm()) {
-          once();
+          applyTarget(desired);
           return "instant";
         }
         busy = true;
+        activeDesired = desired;
+        let flipped = false;
+        const once = () => {
+          if (flipped) return;
+          flipped = true;
+          // Read the live target, not the desired value captured by this first click: a mid-flight
+          // reversal updates activeDesired and the final flip must land on the newest target.
+          applyTarget(activeDesired);
+        };
         try {
           const originPt =
             typeof adapter.origin === "function" ? adapter.origin(opts.trigger || null, opts.event || null) : origin(opts.trigger || null, opts.event || null, from);
-          await current.play({ toDark: toDarkOf(desired), origin: originPt, flip: once, desired });
+          await current.play({
+            toDark: toDarkOf(desired),
+            origin: originPt,
+            flip: once,
+            desired,
+            getTargetDark: () => toDarkOf(activeDesired),
+          });
         } catch (e) {
           if (!informed) info(`effect unavailable (${(e && e.message) || e}) — using the instant theme switch`);
           try {
@@ -2589,6 +2677,7 @@ var VenomThemeFX = (function () {
           } catch {}
         } finally {
           busy = false;
+          activeDesired = cur();
           const queued = pendingDesired;
           pendingDesired = null;
           // keep the captured light/dark textures for this view: a reverse switch reuses them,
@@ -2609,24 +2698,58 @@ var VenomThemeFX = (function () {
           if (b) hit = { el: b };
         }
         if (!hit) return;
+        // Always swallow theme-button clicks for the effect's lifetime: never let the site's native
+        // handler mutate the real DOM while an animation or texture wait is in flight.
+        e.preventDefault();
+        e.stopImmediatePropagation();
         let desired;
-        if (hit.desired !== undefined && hit.desired !== null) desired = norm(hit.desired);
+        if (hit.toggle) {
+          const night = adapter.dark ?? "dark";
+          const light = adapter.light ?? "light";
+          // Mid-animation a toggle points opposite to the animation's current target, so tapping the
+          // mobile top-bar button reverses the switch in progress.
+          const base = busy ? activeDesired : cur();
+          desired = norm(toDarkOf(base) ? light : night);
+        } else if (hit.desired !== undefined && hit.desired !== null) desired = norm(hit.desired);
         else {
           const el = hit.el;
           const raw = el && el.dataset ? el.dataset.themeToggle ?? el.dataset.setTheme ?? el.dataset.theme : null;
           if (raw != null) desired = norm(raw);
-          else desired = cur() === (adapter.dark ?? "dark") ? adapter.light ?? "light" : adapter.dark ?? "dark";
+          else desired = norm(toDarkOf(cur()) ? (adapter.light ?? "light") : (adapter.dark ?? "dark"));
         }
-        if (desired === cur()) return; // same target: let the site's own handler do its no-op
-        e.preventDefault();
-        e.stopImmediatePropagation();
         request({ desired, trigger: hit.el, event: e });
       }
     
       const onHash = () => invalidateCapture(current);
+      // Scrolling changes what a capture of the current view looks like (window scroll on mobile,
+      // #stream-scroll on desktop). Debounce, then drop stale textures and pre-warm the new offset
+      // once the page is idle so the next click starts from the real on-screen content.
+      let scrollTimer = 0;
+      const onScroll = () => {
+        if (destroyed || !userEnabled) return;
+        clearTimeout(scrollTimer);
+        scrollTimer = setTimeout(() => {
+          scrollTimer = 0;
+          if (destroyed || !userEnabled) return;
+          if (busy) return;
+          if (current && typeof current.isPlaying === "function" && current.isPlaying()) return;
+          invalidateCapture(current);
+          try {
+            const p = ready();
+            if (p && typeof p.catch === "function") p.catch(() => {});
+          } catch {}
+        }, 180);
+      };
+      const bindBusy = (fx) => {
+        try {
+          if (fx && typeof fx.bindBusy === "function") fx.bindBusy(() => busy);
+        } catch {}
+      };
+      bindBusy(current);
       if (autoBind) {
         document.addEventListener("click", click, true);
         window.addEventListener("hashchange", onHash);
+        window.addEventListener("scroll", onScroll, { passive: true, capture: true });
       }
       if (typeof requestIdleCallback === "function") requestIdleCallback(ready, { timeout: 2000 });
       else setTimeout(ready, 600);
@@ -2662,6 +2785,7 @@ var VenomThemeFX = (function () {
             current?.drop?.();
           } catch {}
           current = next || null;
+          bindBusy(current);
           unavailable = null;
           ready();
         },
@@ -2669,6 +2793,7 @@ var VenomThemeFX = (function () {
           destroyed = true;
           clearTimeout(retryTimer);
           clearTimeout(waitTimer);
+          clearTimeout(scrollTimer);
           try {
             current?.cancel?.();
           } catch {}
@@ -2677,6 +2802,7 @@ var VenomThemeFX = (function () {
           } catch {}
           document.removeEventListener("click", click, true);
           window.removeEventListener("hashchange", onHash);
+          window.removeEventListener("scroll", onScroll, { capture: true });
         },
       };
     }
@@ -2939,6 +3065,7 @@ var VenomThemeFX = (function () {
     const BTN = ".theme-btn[data-theme]";
     const STORE = "aiyuki-theme-pref";
     const FLIP_BTN = "#persona-flip-btn";
+    const M_BTN = "#m-theme-btn";
     
     let applyingNative = false;
     
@@ -3107,8 +3234,13 @@ var VenomThemeFX = (function () {
       if (!target || !target.closest) return null;
       const el = target.closest(BTN);
       if (el) return { el, desired: normalize(el.dataset.theme) };
+      // The mobile top-bar button is a toggle: mobile.js would derive its direction from the live
+      // body[data-theme], which has not flipped yet during an animation. Hand the toggle to the
+      // controller so it can steer/ignore using the animation's current target instead.
+      const m = target.closest(M_BTN);
+      if (m) return { el: m, toggle: true };
       const flip = target.closest(FLIP_BTN);
-      if (flip) return { el: flip, desired: current() === DARK ? LIGHT : DARK };
+      if (flip) return { el: flip, toggle: true };
       return null;
     }
     
@@ -3181,13 +3313,19 @@ var VenomThemeFX = (function () {
             .filter((c) => c && !/^(is-|is-booting|is-leaving|is-entering|no-)/.test(c))
             .join(" ")
         : "";
-      // linmod-home uses a fixed .stage shell: scrollY is always 0, so normalize the trailing
-      // scroll component of the base key to 0 to keep prewarm and click keys identical.
-      const root = String(base).replace(/\|\d+$/, "|0");
+      const root = String(base);
       // Language is part of the cache identity: a zh texture must never be reused after switching
       // to en/ja (or vice versa), and the text in the page capture changes with data-lang.
       const lang = (document.body && document.body.dataset.lang) || "zh";
-      return `${root}|${location.hash || ""}|${view}|${cls}|${lang}`;
+      // Scroll position is part of the view identity: desktop scrolls the inner #stream-scroll while
+      // mobile scrolls the whole window, and a texture captured at another offset shows the wrong
+      // part of the page. Round to whole pixels so prewarm and click keys match.
+      const stream = document.getElementById("stream-scroll");
+      const sy = Math.round(window.scrollY || 0);
+      const sx = Math.round(window.scrollX || 0);
+      const st = stream ? Math.round(stream.scrollTop || 0) : 0;
+      const sl = stream ? Math.round(stream.scrollLeft || 0) : 0;
+      return `${root}|${location.hash || ""}|${view}|${cls}|scroll:${sx},${sy},${sl},${st}|${lang}`;
     }
     
     // Called while lookAs() has the target theme active and inside the active view context.
